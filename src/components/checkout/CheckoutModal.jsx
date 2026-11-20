@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles, ArrowRight, Plus, MapPin, Home, Briefcase, CheckCircle2, X, AlertCircle } from 'lucide-react';
-import { INDIAN_STATES } from '../profile/tabs/ProfileDetailsTab';
+import { INDIAN_STATES, getStateFromPincode } from '../profile/tabs/ProfileDetailsTab';
 import { useAuth } from '../../context/AuthContext';
 import { getApiUrl } from '../../config/env';
 
@@ -29,7 +29,7 @@ export default function CheckoutModal({
     phone: '',
     address: '',
     city: '',
-    state: 'Maharashtra',
+    state: '',
     pincode: '',
     country: 'India',
     type: 'Home'
@@ -52,25 +52,27 @@ export default function CheckoutModal({
 
       if (defAddr) {
         setSelectedAddressId(defAddr.id);
+        const autoSt = getStateFromPincode(defAddr.pincode);
         setCustomerForm(prev => ({
           name: prev?.name || defAddr.name || cleanName || '',
           phone: prev?.phone || defAddr.phone || cleanPhone || '',
           email: prev?.email || cleanEmail || '',
           address: defAddr.address || prev?.address || '',
           city: defAddr.city || prev?.city || '',
-          state: defAddr.state || prev?.state || 'Maharashtra',
+          state: defAddr.state || autoSt || prev?.state || '',
           pincode: defAddr.pincode || prev?.pincode || '',
           country: defAddr.country || 'India',
           remark: prev?.remark || ''
         }));
       } else {
+        const autoSt = getStateFromPincode(currentUser.pincode);
         setCustomerForm(prev => ({
           name: prev?.name || cleanName || '',
           phone: prev?.phone || cleanPhone || '',
           email: prev?.email || cleanEmail || '',
           address: prev?.address || currentUser.address || localStorage.getItem('user_last_shipping_address') || '',
           city: prev?.city || currentUser.city || '',
-          state: prev?.state || currentUser.state || 'Maharashtra',
+          state: prev?.state || currentUser.state || autoSt || '',
           pincode: prev?.pincode || currentUser.pincode || '',
           country: 'India',
           remark: prev?.remark || ''
@@ -90,14 +92,16 @@ export default function CheckoutModal({
     const cleanName = (!rawName || rawName.startsWith('Customer ')) ? '' : rawName;
     const rawPhone = currentUser?.phone || customerForm?.phone || '';
     const cleanPhone = rawPhone ? rawPhone.replace(/\D/g, '').slice(-10) : '';
+    const initialPin = customerForm?.pincode || currentUser?.pincode || '';
+    const autoSt = getStateFromPincode(initialPin);
 
     setAddressFormData({
       name: cleanName,
       phone: cleanPhone,
       address: '',
       city: '',
-      state: 'Maharashtra',
-      pincode: '',
+      state: autoSt || '',
+      pincode: initialPin,
       country: 'India',
       type: 'Home'
     });
@@ -139,6 +143,7 @@ export default function CheckoutModal({
       return;
     }
 
+    const autoSt = getStateFromPincode(cleanPincode);
     setIsSavingNewAddress(true);
     const newAddressId = 'addr_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4);
     const newAddrObj = {
@@ -147,7 +152,7 @@ export default function CheckoutModal({
       phone: cleanPhone,
       address: addressTrimmed,
       city: cityTrimmed,
-      state: addressFormData.state || 'Maharashtra',
+      state: addressFormData.state || autoSt || '',
       pincode: cleanPincode,
       country: 'India',
       type: addressFormData.type || 'Home',
@@ -416,17 +421,26 @@ export default function CheckoutModal({
                         <input
                           type="text" required maxLength={6} placeholder="e.g. 400001"
                           value={addressFormData.pincode}
-                          onChange={(e) => setAddressFormData({ ...addressFormData, pincode: e.target.value.replace(/\D/g, '') })}
+                          onChange={(e) => {
+                            const cleanPin = e.target.value.replace(/\D/g, '');
+                            const autoSt = getStateFromPincode(cleanPin);
+                            setAddressFormData(prev => ({
+                              ...prev,
+                              pincode: cleanPin,
+                              state: autoSt || prev.state || ''
+                            }));
+                          }}
                           className="w-full p-2 bg-gray-50 border border-gray-300 rounded-lg text-xs font-semibold focus:border-emerald-600 focus:bg-white outline-none font-mono"
                         />
                       </div>
                       <div className="col-span-2">
                         <label className="block text-gray-700 font-bold text-[11px] mb-0.5">State *</label>
                         <select
-                          value={addressFormData.state}
+                          value={addressFormData.state || ''}
                           onChange={(e) => setAddressFormData({ ...addressFormData, state: e.target.value })}
                           className="w-full p-2 bg-gray-50 border border-gray-300 rounded-lg text-xs font-semibold focus:border-emerald-600 focus:bg-white outline-none cursor-pointer"
                         >
+                          <option value="">Select State</option>
                           {INDIAN_STATES.map(s => <option key={s} value={s}>{s}</option>)}
                         </select>
                       </div>
@@ -479,6 +493,7 @@ export default function CheckoutModal({
                         <div
                           key={addr.id}
                           onClick={() => {
+                            const autoSt = getStateFromPincode(addr.pincode);
                             setSelectedAddressId(addr.id);
                             setCustomerForm(prev => ({
                               ...(prev || {}),
@@ -486,7 +501,7 @@ export default function CheckoutModal({
                               phone: addr.phone || prev?.phone || currentUser.phone || '',
                               address: addr.address || '',
                               city: addr.city || '',
-                              state: addr.state || 'Maharashtra',
+                              state: addr.state || autoSt || '',
                               pincode: addr.pincode || '',
                               country: addr.country || 'India'
                             }));
@@ -579,8 +594,14 @@ export default function CheckoutModal({
                         placeholder="e.g. 400001"
                         value={customerForm?.pincode || ''}
                         onChange={(e) => {
+                          const cleanPin = e.target.value.replace(/\D/g, '');
+                          const autoSt = getStateFromPincode(cleanPin);
                           setSelectedAddressId(null);
-                          setCustomerForm(prev => ({ ...(prev || {}), pincode: e.target.value.replace(/\D/g, '') }));
+                          setCustomerForm(prev => ({
+                            ...(prev || {}),
+                            pincode: cleanPin,
+                            state: autoSt || prev?.state || ''
+                          }));
                         }}
                         className="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-xl text-gray-900 font-semibold focus:border-emerald-600 focus:bg-white focus:outline-none text-xs font-mono"
                         data-reticle-target="checkout-input-pincode"
@@ -595,7 +616,7 @@ export default function CheckoutModal({
                         State / Union Territory *
                       </label>
                       <select
-                        value={customerForm?.state || 'Maharashtra'}
+                        value={customerForm?.state || ''}
                         onChange={(e) => {
                           setSelectedAddressId(null);
                           setCustomerForm(prev => ({ ...(prev || {}), state: e.target.value }));
@@ -603,6 +624,7 @@ export default function CheckoutModal({
                         className="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-xl text-gray-900 font-semibold focus:border-emerald-600 focus:bg-white focus:outline-none text-xs cursor-pointer"
                         data-reticle-target="checkout-input-state"
                       >
+                        <option value="">Select State</option>
                         {INDIAN_STATES.map(s => <option key={s} value={s}>{s}</option>)}
                       </select>
                     </div>

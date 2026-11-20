@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { getApiUrl } from '../config/env';
 import { useToast } from './ToastContext';
+import { getStateFromPincode } from '../components/profile/tabs/ProfileDetailsTab';
 
 export function sanitizeClientUser(u) {
   if (!u) return null;
@@ -50,19 +51,20 @@ export function AuthProvider({ children }) {
       const rawUser = JSON.parse(localStorage.getItem('customerUser'));
       const u = sanitizeClientUser(rawUser);
       const savedAddr = localStorage.getItem('user_last_shipping_address') || '';
+      const autoSt = getStateFromPincode(u?.pincode);
       return {
         name: u?.name || '',
         phone: u?.phone || '',
         email: u?.email || '',
         address: u?.address || savedAddr || '',
         city: u?.city || '',
-        state: u?.state || 'Maharashtra',
+        state: u?.state || autoSt || '',
         pincode: u?.pincode || '',
         country: 'India',
         remark: ''
       };
     } catch (e) {
-      return { name: '', phone: '', email: '', address: '', city: '', state: 'Maharashtra', pincode: '', country: 'India', remark: '' };
+      return { name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '', country: 'India', remark: '' };
     }
   });
 
@@ -72,6 +74,8 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (currentUser) {
       const sanitized = sanitizeClientUser(currentUser);
+      const autoSt = getStateFromPincode(sanitized.pincode);
+      const targetState = sanitized.state || autoSt || '';
       setCustomerForm(prev => {
         if (
           prev.name === (sanitized.name || '') &&
@@ -79,7 +83,7 @@ export function AuthProvider({ children }) {
           prev.email === (sanitized.email || '') &&
           prev.address === (sanitized.address || '') &&
           prev.city === (sanitized.city || '') &&
-          prev.state === (sanitized.state || 'Maharashtra') &&
+          prev.state === (targetState || prev?.state || '') &&
           prev.pincode === (sanitized.pincode || '')
         ) {
           return prev;
@@ -90,7 +94,7 @@ export function AuthProvider({ children }) {
           email: sanitized.email || prev?.email || '',
           address: sanitized.address || localStorage.getItem('user_last_shipping_address') || prev?.address || '',
           city: sanitized.city || prev?.city || '',
-          state: sanitized.state || prev?.state || 'Maharashtra',
+          state: targetState || prev?.state || '',
           pincode: sanitized.pincode || prev?.pincode || '',
           country: 'India',
           remark: prev?.remark || ''
@@ -156,13 +160,14 @@ export function AuthProvider({ children }) {
       if (token) localStorage.setItem('customer_token', token);
     } catch (e) {}
 
+    const autoSt = getStateFromPincode(enriched.pincode);
     setCustomerForm(prev => ({
       name: enriched.name || prev?.name || '',
       phone: enriched.phone || prev?.phone || '',
       email: enriched.email || prev?.email || '',
       address: enriched.address || localStorage.getItem('user_last_shipping_address') || prev?.address || '',
       city: enriched.city || prev?.city || '',
-      state: enriched.state || prev?.state || 'Maharashtra',
+      state: enriched.state || autoSt || prev?.state || '',
       pincode: enriched.pincode || prev?.pincode || '',
       country: 'India',
       remark: prev?.remark || ''
@@ -178,7 +183,7 @@ export function AuthProvider({ children }) {
       localStorage.removeItem('customerUser');
       localStorage.removeItem('customer_token');
     } catch (e) {}
-    setCustomerForm({ name: '', phone: '', email: '', address: '', city: '', state: 'Maharashtra', pincode: '', country: 'India', remark: '' });
+    setCustomerForm({ name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '', country: 'India', remark: '' });
     showToast('info', 'Signed Out', 'You have been signed out.');
   }, [showToast]);
 

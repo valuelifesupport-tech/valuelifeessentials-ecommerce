@@ -5,6 +5,7 @@ import { useAuth } from './AuthContext';
 import { useCart } from './CartContext';
 import { useShop } from './ShopContext';
 import { loadRazorpayScript } from '../utils/razorpay';
+import { getStateFromPincode } from '../components/profile/tabs/ProfileDetailsTab';
 
 const CheckoutContext = createContext(null);
 
@@ -41,13 +42,14 @@ export function CheckoutProvider({ children }) {
       ? (currentUser.addresses.find(a => a.is_default) || currentUser.addresses[0]) 
       : null;
 
+    const autoSt = getStateFromPincode(defAddr?.pincode || currentUser.pincode);
     setCustomerForm(prev => ({
       name: cleanName || defAddr?.name || prev?.name || '',
       phone: currentUser.phone || defAddr?.phone || prev?.phone || '',
       email: cleanEmail || prev?.email || '',
       address: defAddr?.address || currentUser.address || localStorage.getItem('user_last_shipping_address') || prev?.address || '',
       city: defAddr?.city || currentUser.city || prev?.city || '',
-      state: defAddr?.state || currentUser.state || prev?.state || 'Maharashtra',
+      state: defAddr?.state || currentUser.state || autoSt || prev?.state || '',
       pincode: defAddr?.pincode || currentUser.pincode || prev?.pincode || '',
       country: 'India',
       remark: prev?.remark || ''
@@ -92,6 +94,10 @@ export function CheckoutProvider({ children }) {
       const payableAmount = checkoutData?.paymentMode === 'PARTIAL' ? checkoutData?.depositAmount : checkoutData?.finalTotal;
 
       const token = currentUser?.token || localStorage.getItem('customer_token');
+      const formPin = (customerForm.pincode || '').trim();
+      const autoSt = getStateFromPincode(formPin);
+      const effectiveState = (customerForm.state || autoSt || '').trim();
+
       const orderRes = await fetch(getApiUrl('/api/orders'), {
         method: 'POST',
         headers: {
@@ -109,8 +115,8 @@ export function CheckoutProvider({ children }) {
           customer_phone: finalPhone,
           shipping_address: customerForm.address.trim(),
           shipping_city: (customerForm.city || '').trim(),
-          shipping_state: customerForm.state || 'Maharashtra',
-          shipping_pincode: (customerForm.pincode || '').trim(),
+          shipping_state: effectiveState,
+          shipping_pincode: formPin,
           country: customerForm.country || (currency === 'INR' ? 'India' : 'International'),
           order_notes: customerForm.remark || '',
           currency,
@@ -139,8 +145,8 @@ export function CheckoutProvider({ children }) {
           phone: finalPhone,
           address: customerForm.address.trim(),
           city: (customerForm.city || '').trim(),
-          state: customerForm.state || 'Maharashtra',
-          pincode: (customerForm.pincode || '').trim()
+          state: effectiveState,
+          pincode: formPin
         });
       }
 
