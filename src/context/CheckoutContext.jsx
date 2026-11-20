@@ -76,15 +76,22 @@ export function CheckoutProvider({ children }) {
       return;
     }
     if (!customerForm.address || !customerForm.address.trim()) {
-      showToast('error', 'Required Field', 'Street address / house number is mandatory.');
+      showToast('error', 'Address Required', 'Street address / house number is mandatory.');
       return;
     }
     if (!customerForm.city || !customerForm.city.trim()) {
-      showToast('error', 'Required Field', 'City is mandatory.');
+      showToast('error', 'City Required', 'Delivery city / district is mandatory.');
       return;
     }
-    if (!customerForm.pincode || !customerForm.pincode.trim()) {
-      showToast('error', 'Required Field', 'PIN code is mandatory.');
+    const cleanPin = (customerForm.pincode || '').replace(/\D/g, '').trim();
+    if (!cleanPin || !/^[1-9][0-9]{5}$/.test(cleanPin)) {
+      showToast('error', 'PIN Code Required', 'A valid 6-digit delivery PIN code is strictly mandatory (e.g. 452001).');
+      return;
+    }
+    const autoSt = getStateFromPincode(cleanPin);
+    const effectiveState = (customerForm.state || autoSt || '').trim();
+    if (!effectiveState) {
+      showToast('error', 'State Required', 'Delivery state / union territory is mandatory.');
       return;
     }
 
