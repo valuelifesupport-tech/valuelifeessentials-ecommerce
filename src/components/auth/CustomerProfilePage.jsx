@@ -598,10 +598,9 @@ export default function CustomerProfilePage({
 
             {activeTab === 'SECURITY' && (
               <ProfileSecurityTab
-                passwordForm={passwordForm}
-                setPasswordForm={setPasswordForm}
-                changingPassword={changingPassword}
-                onSubmit={handleChangePassword}
+                currentUser={currentUser}
+                showToast={showToast}
+                onPasswordUpdated={fetchProfile}
               />
             )}
 
