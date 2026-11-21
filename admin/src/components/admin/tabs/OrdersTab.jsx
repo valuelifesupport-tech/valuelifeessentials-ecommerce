@@ -281,7 +281,7 @@ export default function OrdersTab({
                       const cgst = Number(o.cgst_amount || 0);
                       const sgst = Number(o.sgst_amount || 0);
                       const igst = Number(o.igst_amount || 0);
-                      const isIntra = (!o.state_name || o.state_name.toLowerCase() === 'maharashtra');
+                      const isIntra = (cgst > 0 || sgst > 0) || (igst === 0 && (!o.state_name || o.state_name.toLowerCase() === 'telangana'));
                       const taxable = Number(o.subtotal || 0) > 0 ? Number(o.subtotal) - Number(o.discount_amount || 0) : Math.max(0, Number(o.total_amount || 0) - taxAmt);
 
                       return (
@@ -296,7 +296,7 @@ export default function OrdersTab({
                           </div>
 
                           <div className="text-[10px] text-slate-400 font-mono">
-                            {isIntra || (cgst > 0 || sgst > 0) ? (
+                            {isIntra ? (
                               <span>CGST: ₹{(cgst || taxAmt/2).toFixed(1)} | SGST: ₹{(sgst || taxAmt/2).toFixed(1)}</span>
                             ) : (
                               <span>IGST: ₹{(igst || taxAmt).toFixed(1)}</span>
