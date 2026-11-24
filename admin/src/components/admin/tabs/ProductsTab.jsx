@@ -214,9 +214,10 @@ export default function ProductsTab({
                         hs_code: p.hs_code || '310100',
                         country_of_origin: p.country_of_origin || 'India',
                         is_best_product: p.is_best_product === 1,
-                        seo_title: p.seo_title || p.title,
-                        seo_description: p.seo_description || p.description,
-                        url_handle: `products/${p.slug}`,
+                        seo_title: p.seo_title || '',
+                        seo_description: p.seo_description || '',
+                        url_handle: p.slug || '',
+                        slug: p.slug || '',
                         images: Array.isArray(p.images) && p.images.length > 0 
                           ? p.images 
                           : (p.image_url ? [p.image_url] : (p.thumbnail ? [p.thumbnail] : [])),

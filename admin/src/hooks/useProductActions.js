@@ -10,7 +10,7 @@ const defaultProductForm = {
   gst_percent: '',
   stock: 100, status: 'Active', product_type: '', vendor: '',
   images: [], tags: '', collection_ids: [], variants: [],
-  seo_title: '', seo_description: '', url_handle: '',
+  seo_title: '', seo_description: '', url_handle: '', slug: '',
   cross_sell_ids: [], upsell_ids: []
 };
 
@@ -254,8 +254,16 @@ export default function useProductActions({ adminFetch, products, setProducts, c
         submitDiscUsd = cleanFormVariants[0].discount_usd || submitPriceUsd;
       }
 
+      const cleanSlug = String(productForm.url_handle || productForm.slug || productForm.title || '')
+        .replace(/^(https?:\/\/[^\/]+)?\/?(products\/)?/i, '')
+        .trim();
+
       const payload = {
         ...productForm,
+        slug: cleanSlug,
+        url_handle: cleanSlug,
+        seo_title: (productForm.seo_title || '').trim(),
+        seo_description: (productForm.seo_description || '').trim(),
         price_inr: submitPriceInr,
         price_usd: submitPriceUsd,
         discount_inr: submitDiscInr,

@@ -320,6 +320,10 @@ export default function InventoryTab({
                             }));
                             setProductForm({
                               ...p,
+                              seo_title: p.seo_title || '',
+                              seo_description: p.seo_description || '',
+                              url_handle: p.slug || '',
+                              slug: p.slug || '',
                               images: pImages,
                               variants: pVariants,
                               gst_percent: (p.gst_percent !== undefined && p.gst_percent !== null && p.gst_percent !== '') ? p.gst_percent : (p.gst_rate !== undefined && p.gst_rate !== null && p.gst_rate !== '' ? p.gst_rate : '')

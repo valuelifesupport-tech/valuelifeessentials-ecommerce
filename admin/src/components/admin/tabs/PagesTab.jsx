@@ -65,10 +65,10 @@ export default function PagesTab({
                       setPageForm({ 
                         title: p.title, 
                         slug: p.slug, 
-                        content: p.content, 
+                        content: p.content || p.content_html || '', 
                         seo_title: p.seo_title || '', 
                         seo_description: p.seo_description || '', 
-                        status: p.status || 'PUBLISHED',
+                        status: p.status || (p.is_published === 0 ? 'DRAFT' : 'PUBLISHED'),
                         _editing: p
                       });
                       setShowPageModal(true);
