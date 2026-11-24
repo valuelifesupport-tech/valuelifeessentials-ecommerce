@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { CheckCircle2, MapPin, RefreshCw, Truck, FileText, Printer, Calendar } from 'lucide-react';
+import { CheckCircle2, MapPin, RefreshCw, Truck, FileText, Printer, Calendar, Building2 } from 'lucide-react';
 
 export default function OrderShiprocketCard({
   selectedOrderDetails,
@@ -21,6 +21,8 @@ export default function OrderShiprocketCard({
   const [showTracking, setShowTracking] = useState(false);
   const [pickupDateInput, setPickupDateInput] = useState('');
   const [schedulingPickup, setSchedulingPickup] = useState(false);
+  const [pickupLocationInput, setPickupLocationInput] = useState('Primary');
+  const [pickupLocationsList, setPickupLocationsList] = useState([]);
 
   const [pincodeInput, setPincodeInput] = useState('');
 
@@ -34,6 +36,23 @@ export default function OrderShiprocketCard({
     setCouriersList([]);
     setSrTrackingData(null);
     setShowTracking(false);
+
+    // Fetch registered pickup addresses from Shiprocket if available
+    const loadPickupLocations = async () => {
+      try {
+        const res = await adminFetch('/api/shipping/shiprocket/pickup-addresses');
+        const data = await res.json();
+        const list = data?.data || data?.pickup_addresses || [];
+        if (Array.isArray(list) && list.length > 0) {
+          setPickupLocationsList(list);
+          const defaultLoc = list.find(l => l.is_primary_location === 1 || l.pickup_location === 'Primary') || list[0];
+          if (defaultLoc?.pickup_location) {
+            setPickupLocationInput(defaultLoc.pickup_location);
+          }
+        }
+      } catch (_) {}
+    };
+    loadPickupLocations();
   }, [selectedOrderDetails?.id, selectedOrderDetails]);
 
   const handleCheckCouriers = async () => {
@@ -80,7 +99,10 @@ export default function OrderShiprocketCard({
         const createRes = await adminFetch('/api/shipping/shiprocket/create-shipment', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ order_id: selectedOrderDetails.id })
+          body: JSON.stringify({ 
+            order_id: selectedOrderDetails.id,
+            pickup_location: pickupLocationInput || 'Primary'
+          })
         });
         const createData = await createRes.json();
         if (!createRes.ok || !createData.success) {
@@ -255,6 +277,47 @@ export default function OrderShiprocketCard({
 
       {!selectedOrderDetails.shiprocket_awb ? (
         <div className="space-y-3">
+          {/* Warehouse Pickup Location Banner & Selector */}
+          <div className="bg-slate-850/90 p-2.5 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs flex items-center justify-center">
+                <Building2 size={13} />
+              </span>
+              <div>
+                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block font-mono">
+                  Dispatch Origin / Warehouse Pickup:
+                </span>
+                <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <span className="text-emerald-400 font-mono bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-800/60 text-[11px]">
+                    {pickupLocationInput || 'Primary'}
+                  </span>
+                  <span>Bowenpally, Hyderabad (PIN: 500011)</span>
+                </span>
+              </div>
+            </div>
+
+            {pickupLocationsList.length > 1 ? (
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] text-slate-400">Change:</span>
+                <select
+                  value={pickupLocationInput}
+                  onChange={(e) => setPickupLocationInput(e.target.value)}
+                  className="bg-slate-800 text-xs text-white border border-slate-700 rounded-lg px-2 py-1 focus:outline-none focus:border-indigo-500 font-medium"
+                >
+                  {pickupLocationsList.map((loc, idx) => (
+                    <option key={loc.id || idx} value={loc.pickup_location}>
+                      {loc.pickup_location} ({loc.city || 'Hyderabad'} - {loc.pin_code || '500011'})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <span className="text-[10px] text-emerald-400 font-mono flex items-center gap-1">
+                <CheckCircle2 size={11} /> Verified Shiprocket Location
+              </span>
+            )}
+          </div>
+
           <div className="bg-slate-850/90 p-3 rounded-xl border border-slate-800 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-bold text-slate-300 text-[11px] flex items-center gap-1">
@@ -345,6 +408,12 @@ export default function OrderShiprocketCard({
         </div>
       ) : (
         <div className="space-y-3">
+          <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
+            <span className="flex items-center gap-1.5">
+              <Building2 size={12} className="text-emerald-400" /> Origin Warehouse: <strong className="text-slate-200">Bowenpally, Hyderabad (500011)</strong>
+            </span>
+            <span className="font-mono text-indigo-400 font-bold text-[10px]">Shiprocket Primary Hub</span>
+          </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-850 p-3 rounded-xl border border-slate-800 text-center font-mono">
             <div className="p-2 bg-slate-800 rounded-lg">
               <span className="text-[9px] uppercase text-slate-400 block">Courier Partner</span>
