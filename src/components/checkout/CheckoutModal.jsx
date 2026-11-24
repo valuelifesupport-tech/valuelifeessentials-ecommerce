@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles, ArrowRight, Plus, MapPin, Home, Briefcase, CheckCircle2, X, AlertCircle } from 'lucide-react';
 import { INDIAN_STATES, getStateFromPincode } from '../profile/tabs/ProfileDetailsTab';
+import { estimateDeliveryFromHyderabad } from '../../utils/deliveryEstimator';
 import { useAuth } from '../../context/AuthContext';
 import { getApiUrl } from '../../config/env';
 
@@ -36,6 +37,13 @@ export default function CheckoutModal({
   });
   const [addressFormError, setAddressFormError] = useState('');
   const [isSavingNewAddress, setIsSavingNewAddress] = useState(false);
+
+  // Dynamic delivery transit estimate from Hyderabad (500011)
+  const deliveryEst = estimateDeliveryFromHyderabad(customerForm?.pincode, customerForm?.state);
+  const successDeliveryEst = estimateDeliveryFromHyderabad(
+    orderSuccess?.shipping_pincode || customerForm?.pincode, 
+    orderSuccess?.shipping_state || customerForm?.state
+  );
 
   // Auto-fill logged-in user credentials and address when checkout opens
   useEffect(() => {
@@ -639,6 +647,25 @@ export default function CheckoutModal({
                       </div>
                     </div>
                   </div>
+
+                  {/* DYNAMIC ESTIMATED DELIVERY SPEED FROM HYDERABAD (PIN 500011) */}
+                  <div className="p-2.5 bg-emerald-50/90 border border-emerald-200/90 rounded-xl space-y-1 text-xs">
+                    <div className="flex items-center justify-between font-bold text-emerald-950 flex-wrap gap-1">
+                      <span className="flex items-center gap-1.5">
+                        <span>🚚</span>
+                        <span>Estimated Delivery: <strong>{deliveryEst.speedText}</strong></span>
+                      </span>
+                      <span className="text-[10px] bg-emerald-200/80 text-emerald-900 px-2 py-0.5 rounded font-mono font-bold">
+                        {deliveryEst.badge}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-emerald-800 flex-wrap gap-1">
+                      <span>Expected by: <strong>{deliveryEst.formattedDate}</strong></span>
+                      <span className="text-[10px] text-emerald-700 font-medium">
+                        Dispatched from: <strong>Hyderabad (500011)</strong>
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -719,10 +746,17 @@ export default function CheckoutModal({
 
             {/* CALIBRATED ORDER BREAKDOWN CARD */}
             <div className="bg-slate-850/90 rounded-2xl p-4 border border-slate-700/80 space-y-3 text-xs text-left shadow-inner">
-              <div className="flex justify-between items-center pb-2 border-b border-slate-700/60">
+              <div className="flex justify-between items-center pb-2 border-b border-slate-700/60 flex-wrap gap-1">
                 <span className="text-slate-400 font-medium">Estimated Delivery:</span>
                 <span className="text-emerald-400 font-bold flex items-center gap-1">
-                  🚚 2-3 Business Days
+                  🚚 {successDeliveryEst.speedText} (By {successDeliveryEst.formattedDate})
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center pb-2 border-b border-slate-700/60 text-[11px]">
+                <span className="text-slate-400 font-medium">Dispatch Origin:</span>
+                <span className="text-slate-200 font-mono font-medium flex items-center gap-1">
+                  🏢 Central Hub, Hyderabad (500011)
                 </span>
               </div>
 
