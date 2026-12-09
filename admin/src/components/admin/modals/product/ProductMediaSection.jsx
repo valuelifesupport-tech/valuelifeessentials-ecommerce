@@ -27,9 +27,11 @@ export default function ProductMediaSection({
 }) {
   return (
     <div 
+      onDragEnter={handleDragOverArea}
       onDragOver={handleDragOverArea}
       onDragLeave={handleDragLeaveArea}
       onDrop={handleDropFilesOnArea}
+      data-reticle-target="admin-product-media-section"
       className={`bg-slate-850 p-4 rounded-2xl border transition-all duration-200 space-y-4 relative ${
         isDraggingOverArea 
           ? 'border-emerald-500 bg-emerald-950/30 ring-4 ring-emerald-500/20 shadow-2xl scale-[1.01]' 
@@ -37,10 +39,15 @@ export default function ProductMediaSection({
       }`}
     >
       {isDraggingOverArea && (
-        <div className="absolute inset-0 bg-emerald-950/90 backdrop-blur-sm z-50 rounded-2xl border-2 border-dashed border-emerald-400 flex flex-col items-center justify-center space-y-2 animate-pulse pointer-events-none">
-          <UploadCloud size={48} className="text-emerald-400 animate-bounce" />
-          <p className="text-emerald-200 font-extrabold text-base">Drop Image Files Here to Upload Instantly!</p>
-          <p className="text-emerald-400/80 text-xs font-semibold">Multiple images supported (.png, .jpg, .webp, .jpeg)</p>
+        <div
+          onDragOver={handleDragOverArea}
+          onDrop={handleDropFilesOnArea}
+          data-reticle-target="admin-product-media-drop-overlay"
+          className="absolute inset-0 bg-emerald-950/90 backdrop-blur-sm z-50 rounded-2xl border-2 border-dashed border-emerald-400 flex flex-col items-center justify-center space-y-2 animate-pulse pointer-events-auto"
+        >
+          <UploadCloud size={48} className="text-emerald-400 animate-bounce pointer-events-none" />
+          <p className="text-emerald-200 font-extrabold text-base pointer-events-none">Drop Image Files Here to Upload Instantly!</p>
+          <p className="text-emerald-400/80 text-xs font-semibold pointer-events-none">Multiple images supported (.png, .jpg, .webp, .jpeg)</p>
         </div>
       )}
 
@@ -72,6 +79,12 @@ export default function ProductMediaSection({
           value={imageUrlInput}
           onChange={(e) => setImageUrlInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddImage(); } }}
+          onDragOver={handleDragOverArea}
+          onDrop={(e) => {
+            if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
+              handleDropFilesOnArea(e);
+            }
+          }}
           className="flex-1 p-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-xs font-medium focus:border-emerald-500 focus:outline-none"
         />
         <button 
@@ -123,12 +136,12 @@ export default function ProductMediaSection({
                   onError={(e) => { e.target.src = DEFAULT_FALLBACK_SVG; }}
                 />
 
-                <div className="absolute top-1.5 left-1.5 bg-slate-950/80 text-slate-300 p-1 rounded-md border border-slate-700 opacity-80 group-hover:opacity-100 transition-opacity flex items-center gap-0.5">
+                <div className={`absolute top-1.5 left-1.5 bg-slate-950/80 text-slate-300 p-1 rounded-md border border-slate-700 opacity-80 group-hover:opacity-100 transition-opacity flex items-center gap-0.5 ${draggedImageIndex !== null ? 'pointer-events-none' : ''}`}>
                   <GripVertical size={12} className="text-emerald-400" />
                 </div>
 
                 {idx === 0 ? (
-                  <span className="absolute bottom-1.5 left-1.5 bg-emerald-600 text-white text-[9px] font-black px-2 py-0.5 rounded-md shadow-md flex items-center gap-0.5">
+                  <span className={`absolute bottom-1.5 left-1.5 bg-emerald-600 text-white text-[9px] font-black px-2 py-0.5 rounded-md shadow-md flex items-center gap-0.5 ${draggedImageIndex !== null ? 'pointer-events-none' : ''}`}>
                     PRIMARY ⭐
                   </span>
                 ) : (
@@ -139,7 +152,7 @@ export default function ProductMediaSection({
                       setProductForm({ ...productForm, images: reordered });
                       if (showToast) showToast('info', 'Primary Image Set', `Image #${idx + 1} set as main product cover.`);
                     }}
-                    className="absolute bottom-1.5 left-1.5 bg-slate-950/90 hover:bg-emerald-700 text-slate-200 text-[9px] font-bold px-1.5 py-0.5 rounded border border-slate-700 transition-colors opacity-0 group-hover:opacity-100"
+                    className={`absolute bottom-1.5 left-1.5 bg-slate-950/90 hover:bg-emerald-700 text-slate-200 text-[9px] font-bold px-1.5 py-0.5 rounded border border-slate-700 transition-colors opacity-0 group-hover:opacity-100 ${draggedImageIndex !== null ? 'pointer-events-none' : ''}`}
                   >
                     Make Primary
                   </button>
@@ -148,7 +161,7 @@ export default function ProductMediaSection({
                 <button 
                   type="button"
                   onClick={() => handleRemoveImage(idx)}
-                  className="absolute top-1.5 right-1.5 bg-rose-950/90 text-rose-200 p-1.5 rounded-lg hover:bg-rose-700 transition-colors shadow border border-rose-800"
+                  className={`absolute top-1.5 right-1.5 bg-rose-950/90 text-rose-200 p-1.5 rounded-lg hover:bg-rose-700 transition-colors shadow border border-rose-800 ${draggedImageIndex !== null ? 'pointer-events-none' : ''}`}
                   title="Remove Image"
                 >
                   <Trash2 size={13} />

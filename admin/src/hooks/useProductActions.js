@@ -144,6 +144,27 @@ export default function useProductActions({ adminFetch, products, setProducts, c
 
   const handleFileUpload = handleProductMediaFileUpload;
 
+  const draggedImageIndexRef = useRef(null);
+
+  useEffect(() => {
+    if (draggedImageIndex === null && !isDraggingOverArea) return;
+    const resetDragState = () => {
+      draggedImageIndexRef.current = null;
+      setDraggedImageIndex(null);
+      setDragOverImageIndex(null);
+      setIsDraggingOverArea(false);
+    };
+    window.addEventListener('dragend', resetDragState);
+    return () => window.removeEventListener('dragend', resetDragState);
+  }, [draggedImageIndex, isDraggingOverArea]);
+
+  const isExternalFileDrag = (e) => {
+    if (draggedImageIndexRef.current !== null || draggedImageIndex !== null) return false;
+    const types = Array.from(e.dataTransfer?.types || []);
+    if (types.includes('application/x-product-image-index')) return false;
+    return types.includes('Files') || (e.dataTransfer?.files && e.dataTransfer.files.length > 0);
+  };
+
   const processFilesForUpload = async (filesList) => {
     const urls = await uploadFilesWithFallback(filesList, adminFetch, { imageOnly: true });
     if (urls.length > 0) {
@@ -156,48 +177,109 @@ export default function useProductActions({ adminFetch, products, setProducts, c
     e.preventDefault();
     e.stopPropagation();
     setIsDraggingOverArea(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+
+    if (draggedImageIndexRef.current !== null || draggedImageIndex !== null) {
+      draggedImageIndexRef.current = null;
+      setDraggedImageIndex(null);
+      setDragOverImageIndex(null);
+      return;
+    }
+
+    if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
       processFilesForUpload(e.dataTransfer.files);
+      return;
+    }
+
+    // Fallback when dragging an image directly from another web page
+    const droppedUrl = e.dataTransfer?.getData('text/uri-list') || e.dataTransfer?.getData('text/plain') || '';
+    const cleanUrl = droppedUrl.split(/\r?\n/)[0]?.trim();
+    if (cleanUrl && /^https?:\/\/.+/i.test(cleanUrl)) {
+      setProductForm(prev => ({ ...prev, images: [...(prev.images || []), cleanUrl] }));
+      if (showToast) showToast('success', 'Image Added', 'Dropped image URL attached.');
     }
   };
 
   const handleDragOverArea = (e) => {
+    // Allow internal thumbnail sorting without showing the file-upload overlay
+    if (!isExternalFileDrag(e)) {
+      if (draggedImageIndexRef.current !== null || draggedImageIndex !== null) {
+        e.preventDefault();
+      }
+      if (isDraggingOverArea) setIsDraggingOverArea(false);
+      return;
+    }
+
     e.preventDefault();
     e.stopPropagation();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
     if (!isDraggingOverArea) setIsDraggingOverArea(true);
   };
 
   const handleDragLeaveArea = (e) => {
     e.preventDefault();
     e.stopPropagation();
+    // Ignore dragleave events bubbling from child nodes inside the drop container
+    if (e.relatedTarget && e.currentTarget && e.currentTarget.contains(e.relatedTarget)) {
+      return;
+    }
     setIsDraggingOverArea(false);
   };
 
   // Thumbnail reordering
   const handleThumbnailDragStart = (e, index) => {
+    setIsDraggingOverArea(false);
+    draggedImageIndexRef.current = index;
+    e.dataTransfer.setData('application/x-product-image-index', String(index));
     e.dataTransfer.setData('text/plain', String(index));
     e.dataTransfer.effectAllowed = 'move';
     setDraggedImageIndex(index);
   };
 
   const handleThumbnailDragOver = (e, index) => {
+    // External files dropped over a thumbnail should bubble to file upload
+    if (isExternalFileDrag(e)) {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      if (!isDraggingOverArea) setIsDraggingOverArea(true);
+      return;
+    }
+
     e.preventDefault();
+    e.stopPropagation();
     e.dataTransfer.dropEffect = 'move';
+    if (isDraggingOverArea) setIsDraggingOverArea(false);
     if (dragOverImageIndex !== index) setDragOverImageIndex(index);
   };
 
   const handleThumbnailDrop = (e, dropIndex) => {
+    if (e.dataTransfer?.files && e.dataTransfer.files.length > 0 && draggedImageIndexRef.current === null) {
+      handleDropFilesOnArea(e);
+      return;
+    }
+
     e.preventDefault();
     e.stopPropagation();
-    const sourceIndex = draggedImageIndex !== null ? draggedImageIndex : Number(e.dataTransfer.getData('text/plain'));
+    setIsDraggingOverArea(false);
 
-    if (sourceIndex === null || sourceIndex === undefined || isNaN(sourceIndex) || sourceIndex === dropIndex) {
+    const rawIdx = e.dataTransfer?.getData('application/x-product-image-index') || e.dataTransfer?.getData('text/plain') || '';
+    const parsedIdx = rawIdx.trim() !== '' ? Number(rawIdx) : NaN;
+    const sourceIndex = draggedImageIndexRef.current !== null
+      ? draggedImageIndexRef.current
+      : (draggedImageIndex !== null ? draggedImageIndex : parsedIdx);
+
+    draggedImageIndexRef.current = null;
+    if (sourceIndex === null || sourceIndex === undefined || Number.isNaN(sourceIndex) || sourceIndex === dropIndex) {
       setDraggedImageIndex(null);
       setDragOverImageIndex(null);
       return;
     }
 
     const newImages = [...(productForm.images || [])];
+    if (sourceIndex < 0 || sourceIndex >= newImages.length) {
+      setDraggedImageIndex(null);
+      setDragOverImageIndex(null);
+      return;
+    }
     const [movedItem] = newImages.splice(sourceIndex, 1);
     newImages.splice(dropIndex, 0, movedItem);
 
