@@ -91,16 +91,16 @@ export function RouterProvider({ children }) {
 
 export function useRouter() {
   const ctx = useContext(RouterContext);
-  if (ctx) return ctx;
 
-  // Fallback for isolated tests or un-wrapped components
+  // Fallback for isolated tests or un-wrapped components (hooks must run unconditionally)
   const [route, setRoute] = useState(getInitialRouteState);
 
   useEffect(() => {
+    if (ctx) return;
     const handlePopState = () => setRoute(getInitialRouteState());
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [ctx]);
 
   const navigateTo = useCallback((path, newRouteState) => {
     if (path) {
@@ -118,7 +118,7 @@ export function useRouter() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
-  return { route, setRoute, navigateTo };
+  return ctx || { route, setRoute, navigateTo };
 }
 
 export default useRouter;

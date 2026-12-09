@@ -71,6 +71,7 @@ export default function ProductMediaSection({
           placeholder="Or paste image URL (e.g. https://images.unsplash.com/...)"
           value={imageUrlInput}
           onChange={(e) => setImageUrlInput(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddImage(); } }}
           className="flex-1 p-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-xs font-medium focus:border-emerald-500 focus:outline-none"
         />
         <button 

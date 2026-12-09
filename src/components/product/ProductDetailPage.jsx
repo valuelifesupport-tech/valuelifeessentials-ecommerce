@@ -1,6 +1,7 @@
 import { getApiUrl, resolveImgUrl } from '../../api/config';
-import { resolveBaseVariant } from '../../utils/pricing';
+import { resolveBaseVariant, formatBaseWeight } from '../../utils/pricing';
 import { applyProductSEO } from '../../utils/seo';
+import { formatDescriptionToSafeHtml } from '../../utils/htmlSanitizer';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { ArrowLeft, ChevronRight, ChevronLeft, Heart, ShoppingBag, Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -42,7 +43,10 @@ export default function ProductDetailPage({
     try {
       setLoading(true);
       const targetParam = productSlug || productId;
-      const res = await fetch(getApiUrl(`/api/products/${targetParam}`));
+      const res = await fetch(
+        getApiUrl(`/api/products/${encodeURIComponent(targetParam)}?_v=${Date.now()}`),
+        { cache: 'no-store' }
+      );
       if (!res.ok) throw new Error('Product not found');
       const data = await res.json();
       setProductData(data);
@@ -316,19 +320,65 @@ export default function ProductDetailPage({
             {activeTab === 'highlights' && (
               <div className="space-y-3">
                 <h4 className="font-extrabold text-sm text-gray-900">Description & Key Benefits:</h4>
-                <p className="whitespace-pre-line">{productData.description || '100% Pure, authentic, and certified organic wellness formulation.'}</p>
+                {(() => {
+                  const safeHtml = formatDescriptionToSafeHtml(productData.description);
+                  if (!safeHtml) {
+                    return <p>100% Pure, authentic, and certified organic wellness formulation.</p>;
+                  }
+                  return (
+                    <div
+                      className="rich-html-content text-xs sm:text-sm text-gray-700 leading-relaxed"
+                      dangerouslySetInnerHTML={{ __html: safeHtml }}
+                    />
+                  );
+                })()}
               </div>
             )}
             {activeTab === 'specs' && (
-              <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
                 <div className="bg-white p-2.5 rounded-xl border border-gray-200">
                   <span className="text-gray-400 block text-[10px] uppercase font-bold">Category</span>
                   <span className="font-black text-gray-900">{productData.category_name || productData.category || 'Organic Essentials'}</span>
                 </div>
                 <div className="bg-white p-2.5 rounded-xl border border-gray-200">
                   <span className="text-gray-400 block text-[10px] uppercase font-bold">Brand</span>
-                  <span className="font-black text-gray-900">ValueLife Essentials®</span>
+                  <span className="font-black text-gray-900">{productData.vendor || 'ValueLife Essentials®'}</span>
                 </div>
+                {productData.sku && (
+                  <div className="bg-white p-2.5 rounded-xl border border-gray-200">
+                    <span className="text-gray-400 block text-[10px] uppercase font-bold">SKU</span>
+                    <span className="font-black font-mono text-gray-900">{productData.sku}</span>
+                  </div>
+                )}
+                {formatBaseWeight(productData) && (
+                  <div className="bg-white p-2.5 rounded-xl border border-gray-200">
+                    <span className="text-gray-400 block text-[10px] uppercase font-bold">Net Weight</span>
+                    <span className="font-black text-gray-900">{formatBaseWeight(productData)}</span>
+                  </div>
+                )}
+                <div className="bg-white p-2.5 rounded-xl border border-gray-200">
+                  <span className="text-gray-400 block text-[10px] uppercase font-bold">Country of Origin</span>
+                  <span className="font-black text-gray-900">{productData.country_of_origin || 'India'}</span>
+                </div>
+                {(() => {
+                  if (!productData.specs_json) return null;
+                  try {
+                    const parsed = typeof productData.specs_json === 'string'
+                      ? JSON.parse(productData.specs_json)
+                      : productData.specs_json;
+                    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+                    return Object.entries(parsed)
+                      .filter(([k, v]) => v && !(k === 'material' && String(v).trim() === '100% Pure Bio Compost'))
+                      .map(([k, v]) => (
+                        <div key={k} className="bg-white p-2.5 rounded-xl border border-gray-200">
+                          <span className="text-gray-400 block text-[10px] uppercase font-bold">{k.replace(/_/g, ' ')}</span>
+                          <span className="font-black text-gray-900">{String(v)}</span>
+                        </div>
+                      ));
+                  } catch {
+                    return null;
+                  }
+                })()}
               </div>
             )}
             {activeTab === 'shipping' && (

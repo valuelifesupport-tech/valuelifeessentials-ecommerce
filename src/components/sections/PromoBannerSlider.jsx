@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles, ArrowRight, ShoppingBag, ShieldCheck, ChevronLeft, ChevronRight } from 'lucide-react';
+import { getApiUrl } from '../../api/config';
 
 export default function PromoBannerSlider({ navigateTo, sectionsConfig, banners }) {
-  if (sectionsConfig && Number(sectionsConfig.show_promo_banners) === 0) return null;
+  const isHidden = Boolean(sectionsConfig && Number(sectionsConfig.show_promo_banners) === 0);
 
   const defaultSlides = [
     {
@@ -40,11 +41,14 @@ export default function PromoBannerSlider({ navigateTo, sectionsConfig, banners 
   const [currentSlide, setCurrentSlide] = useState(0);
 
   useEffect(() => {
+    if (isHidden || slides.length <= 1) return;
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, [slides.length]);
+  }, [isHidden, slides.length]);
+
+  if (isHidden) return null;
 
   const handleCta = () => {
     const activeSlide = slides[currentSlide];
@@ -138,12 +142,12 @@ export default function PromoBannerSlider({ navigateTo, sectionsConfig, banners 
 
 // INDIVIDUAL COMPONENT PART 2 - LIVE SOCIAL PROOF SALES TICKER
 export function SalesTickerNotification({ sectionsConfig }) {
-  if (sectionsConfig && Number(sectionsConfig.show_sales_ticker) === 0) return null;
-
+  const isHidden = Boolean(sectionsConfig && Number(sectionsConfig.show_sales_ticker) === 0);
   const [liveTickers, setLiveTickers] = useState([]);
   const [tickerIndex, setTickerIndex] = useState(0);
 
   useEffect(() => {
+    if (isHidden) return;
     let isMounted = true;
     const fetchRecentOrders = async () => {
       try {
@@ -171,17 +175,17 @@ export function SalesTickerNotification({ sectionsConfig }) {
 
     fetchRecentOrders();
     return () => { isMounted = false; };
-  }, [sectionsConfig]);
+  }, [isHidden, sectionsConfig]);
 
   useEffect(() => {
-    if (liveTickers.length <= 1) return;
+    if (isHidden || liveTickers.length <= 1) return;
     const tickerTimer = setInterval(() => {
       setTickerIndex((prev) => (prev + 1) % liveTickers.length);
     }, 4500);
     return () => clearInterval(tickerTimer);
-  }, [liveTickers.length]);
+  }, [isHidden, liveTickers.length]);
 
-  if (liveTickers.length === 0) return null;
+  if (isHidden || liveTickers.length === 0) return null;
   const ticker = liveTickers[tickerIndex] || liveTickers[0];
 
   return (

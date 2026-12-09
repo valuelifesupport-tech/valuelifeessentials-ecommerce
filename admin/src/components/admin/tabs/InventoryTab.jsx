@@ -1,6 +1,7 @@
 import React from 'react';
-import { Search, Grid } from 'lucide-react';
+import { Search, Grid, ExternalLink } from 'lucide-react';
 import { resolveImgUrl, getProxyImgUrl, DEFAULT_FALLBACK_SVG } from '../../../utils/resolveImgUrl';
+import { getProductLiveUrl } from '../../../config/env';
 
 export default function InventoryTab({
   products = [],
@@ -304,37 +305,48 @@ export default function InventoryTab({
                       </td>
 
                       <td className="p-3.5 text-right">
-                        <button 
-                          onClick={() => {
-                            setEditingProduct(p);
-                            const rawImages = Array.isArray(p.images) && p.images.length > 0 
-                              ? p.images 
-                              : (p.image_url ? [p.image_url] : (p.thumbnail ? [p.thumbnail] : []));
-                            const pImages = rawImages.map(img => (typeof img === 'object' && img?.image_url) ? img.image_url : img).filter(Boolean);
-                            const pVariants = (p.variants || []).map(v => ({
-                              ...v,
-                              variant_name: v.variant_name || v.name || 'Standard Pack',
-                              price_inr: Number(v.price_inr || v.price || p.price_inr || 0),
-                              stock: Number(v.stock !== undefined ? v.stock : 50),
-                              image_url: typeof v.image_url === 'object' ? v.image_url?.image_url : (v.image_url || pImages[0] || null)
-                            }));
-                            setProductForm({
-                              ...p,
-                              seo_title: p.seo_title || '',
-                              seo_description: p.seo_description || '',
-                              url_handle: p.slug || '',
-                              slug: p.slug || '',
-                              images: pImages,
-                              variants: pVariants,
-                              gst_percent: (p.gst_percent !== undefined && p.gst_percent !== null && p.gst_percent !== '') ? p.gst_percent : (p.gst_rate !== undefined && p.gst_rate !== null && p.gst_rate !== '' ? p.gst_rate : '')
-                            });
-                            setShowProductModal(true);
-                          }}
-                          className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold rounded-lg border border-slate-700 text-xs shadow-sm cursor-pointer"
-                          data-reticle-target={`admin-edit-inventory-product-${p.id}`}
-                        >
-                          Edit Product & Variants
-                        </button>
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => window.open(getProductLiveUrl(p), '_blank', 'noopener,noreferrer')}
+                            className="px-2.5 py-1.5 bg-emerald-950/70 hover:bg-emerald-900 text-emerald-300 font-bold rounded-lg border border-emerald-700/70 text-xs shadow-sm inline-flex items-center gap-1 cursor-pointer"
+                            title="View Product on Website"
+                            data-reticle-target={`admin-view-inventory-product-${p.id}`}
+                          >
+                            <ExternalLink size={13} /> View
+                          </button>
+                          <button 
+                            onClick={() => {
+                              setEditingProduct(p);
+                              const rawImages = Array.isArray(p.images) && p.images.length > 0 
+                                ? p.images 
+                                : (p.image_url ? [p.image_url] : (p.thumbnail ? [p.thumbnail] : []));
+                              const pImages = rawImages.map(img => (typeof img === 'object' && img?.image_url) ? img.image_url : img).filter(Boolean);
+                              const pVariants = (p.variants || []).map(v => ({
+                                ...v,
+                                variant_name: v.variant_name || v.name || 'Standard Pack',
+                                price_inr: Number(v.price_inr || v.price || p.price_inr || 0),
+                                stock: Number(v.stock !== undefined ? v.stock : 50),
+                                image_url: typeof v.image_url === 'object' ? v.image_url?.image_url : (v.image_url || pImages[0] || null)
+                              }));
+                              setProductForm({
+                                ...p,
+                                seo_title: p.seo_title || '',
+                                seo_description: p.seo_description || '',
+                                url_handle: p.slug || '',
+                                slug: p.slug || '',
+                                images: pImages,
+                                variants: pVariants,
+                                gst_percent: (p.gst_percent !== undefined && p.gst_percent !== null && p.gst_percent !== '') ? p.gst_percent : (p.gst_rate !== undefined && p.gst_rate !== null && p.gst_rate !== '' ? p.gst_rate : '')
+                              });
+                              setShowProductModal(true);
+                            }}
+                            className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold rounded-lg border border-slate-700 text-xs shadow-sm cursor-pointer"
+                            data-reticle-target={`admin-edit-inventory-product-${p.id}`}
+                          >
+                            Edit Product & Variants
+                          </button>
+                        </div>
                       </td>
                     </tr>
 

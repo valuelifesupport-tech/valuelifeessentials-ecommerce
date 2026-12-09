@@ -1,6 +1,7 @@
 import React from 'react';
-import { Plus, Search, Edit, Trash2, Wrench } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Wrench, ExternalLink } from 'lucide-react';
 import { resolveImgUrl, getProxyImgUrl, DEFAULT_FALLBACK_SVG } from '../../../utils/resolveImgUrl';
+import { getProductLiveUrl } from '../../../config/env';
 
 export default function ProductsTab({
   categories = [],
@@ -175,7 +176,19 @@ export default function ProductsTab({
                     <Wrench size={14} /> Variant Pills ({p.variants?.length || 0})
                   </button>
                 </td>
-                <td className="p-3 flex items-center gap-2">
+                <td className="p-3">
+                  <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => window.open(getProductLiveUrl(p), '_blank', 'noopener,noreferrer')}
+                    className="bg-emerald-900/60 text-emerald-300 px-2 py-1.5 rounded-lg hover:bg-emerald-800 border border-emerald-700/80 inline-flex items-center gap-1 text-[11px] font-bold transition-colors cursor-pointer shrink-0"
+                    title="View Product on Website"
+                    data-reticle-target={`admin-view-product-btn-${p.id}`}
+                  >
+                    <ExternalLink size={14} />
+                    <span className="hidden xl:inline">View</span>
+                  </button>
+
                   <button 
                     onClick={() => {
                       let safeTitle = (p.title || '').trim();
@@ -218,10 +231,13 @@ export default function ProductsTab({
                         seo_description: p.seo_description || '',
                         url_handle: p.slug || '',
                         slug: p.slug || '',
+                        frequently_bought_ids: p.frequently_bought_ids || '',
+                        related_collection_ids: p.related_collection_ids || '',
+                        related_mode: p.related_mode || 'PRODUCTS',
                         images: Array.isArray(p.images) && p.images.length > 0 
                           ? p.images 
                           : (p.image_url ? [p.image_url] : (p.thumbnail ? [p.thumbnail] : [])),
-                        specs_json: p.specs_json || '{"material":"100% Pure Bio Compost"}',
+                        specs_json: p.specs_json || '',
                         gst_percent: (p.gst_percent !== undefined && p.gst_percent !== null && p.gst_percent !== '') ? p.gst_percent : (p.gst_rate !== undefined && p.gst_rate !== null && p.gst_rate !== '' ? p.gst_rate : ''),
                         variants: (p.variants && Array.isArray(p.variants)) ? p.variants.map(v => ({ ...v })) : []
                       });
@@ -242,6 +258,7 @@ export default function ProductsTab({
                   >
                     <Trash2 size={16} />
                   </button>
+                  </div>
                 </td>
               </tr>
             ))}

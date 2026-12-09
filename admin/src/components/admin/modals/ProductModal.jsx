@@ -1,17 +1,22 @@
 import React from 'react';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, ExternalLink, Loader2 } from 'lucide-react';
+import { getProductLiveUrl } from '../../../config/env';
 import ProductMediaSection from './product/ProductMediaSection';
 import ProductCategorySelector from './product/ProductCategorySelector';
 import ProductPricingSection from './product/ProductPricingSection';
 import ProductVariantsSection from './product/ProductVariantsSection';
 import ProductSeoSection from './product/ProductSeoSection';
 import ProductOrganization from './product/ProductOrganization';
+import ProductDescriptionEditor from './product/ProductDescriptionEditor';
 
 export default function ProductModal({
   showProductModal,
   setShowProductModal,
   editingProduct,
   handleProductSubmit,
+  handleViewProductOnWebsite,
+  hasUnsavedChanges = false,
+  isSavingAndViewing = false,
   isDuplicateSku,
   productForm = {},
   setProductForm,
@@ -64,16 +69,39 @@ export default function ProductModal({
               {editingProduct ? `Edit ${editingProduct.title}` : 'Add New Product'}
             </h3>
           </div>
-          <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end shrink-0">
+          <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end shrink-0 flex-wrap">
             <button 
+              type="button"
               onClick={() => setShowProductModal(false)}
               className="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 transition-colors cursor-pointer"
             >
               Cancel
             </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                if (handleViewProductOnWebsite) {
+                  handleViewProductOnWebsite(e);
+                } else {
+                  window.open(getProductLiveUrl(productForm, editingProduct?.slug || editingProduct?.id), '_blank', 'noopener,noreferrer');
+                }
+              }}
+              disabled={isSavingAndViewing}
+              className="bg-slate-800 hover:bg-emerald-950/80 text-emerald-300 hover:text-emerald-200 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold border border-emerald-700/70 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+              title={hasUnsavedChanges || !editingProduct ? 'Saves recent changes and opens live product page' : 'Open live product page on website'}
+              data-reticle-target="admin-product-view-website-btn"
+            >
+              {isSavingAndViewing ? <Loader2 size={14} className="animate-spin" /> : <ExternalLink size={14} />}
+              <span>{isSavingAndViewing ? 'Saving & Opening...' : 'View Live'}</span>
+              {(hasUnsavedChanges && editingProduct && !isSavingAndViewing) && (
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" title="Pending changes will be saved automatically" />
+              )}
+            </button>
             <button 
+              type="button"
               onClick={handleProductSubmit}
-              className="bg-emerald-600 hover:bg-emerald-500 text-white px-4 sm:px-6 py-2 rounded-xl text-xs font-extrabold shadow-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+              disabled={isSavingAndViewing}
+              className="bg-emerald-600 hover:bg-emerald-500 text-white px-4 sm:px-6 py-2 rounded-xl text-xs font-extrabold shadow-lg transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
             >
               <CheckCircle size={15} /> Save Product
             </button>
@@ -138,24 +166,13 @@ export default function ProductModal({
 
               <div>
                 <label className="block font-bold text-slate-200 mb-1">Description *</label>
-                <div className="bg-slate-800 border border-slate-700 rounded-lg overflow-hidden">
-                  <div className="bg-slate-900 border-b border-slate-700 p-2 flex flex-wrap items-center gap-2 text-slate-300 text-xs font-bold">
-                    <button type="button" className="p-1 hover:bg-slate-800 rounded font-serif">B</button>
-                    <button type="button" className="p-1 hover:bg-slate-800 rounded italic">I</button>
-                    <button type="button" className="p-1 hover:bg-slate-800 rounded underline">U</button>
-                    <span className="text-slate-600">|</span>
-                    <button type="button" className="p-1 hover:bg-slate-800 rounded">Paragraph ▾</button>
-                    <button type="button" className="p-1 hover:bg-slate-800 rounded">List •</button>
-                    <button type="button" className="p-1 hover:bg-slate-800 rounded">Link 🔗</button>
-                    <button type="button" className="p-1 hover:bg-slate-800 rounded">Image 🖼️</button>
-                  </div>
-                  <textarea 
-                    rows={4} required placeholder="Write detailed product description, benefits, instructions..."
-                    value={productForm.description}
-                    onChange={(e) => setProductForm({ ...productForm, description: e.target.value })}
-                    className="w-full p-3 bg-slate-800 border-0 text-white focus:outline-none text-xs"
-                  ></textarea>
-                </div>
+                <ProductDescriptionEditor
+                  value={productForm.description}
+                  onChange={(val) => setProductForm(prev => ({ ...prev, description: val }))}
+                  productImages={productForm.images || []}
+                  adminFetch={adminFetch}
+                  showToast={showToast}
+                />
               </div>
             </div>
 
@@ -212,6 +229,10 @@ export default function ProductModal({
             <ProductSeoSection
               productForm={productForm}
               setProductForm={setProductForm}
+              onViewOnWebsite={handleViewProductOnWebsite}
+              hasUnsavedChanges={hasUnsavedChanges}
+              isSavingAndViewing={isSavingAndViewing}
+              editingProduct={editingProduct}
             />
           </div>
 

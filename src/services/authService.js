@@ -37,8 +37,8 @@ export const authService = {
     return apiClient(`/api/users/${encodeURIComponent(emailOrPhone)}/profile`);
   },
 
-  updateProfile: (userId, profileData) => {
-    return apiClient(`/api/users/${userId}`, {
+  updateProfile: (emailOrPhone, profileData) => {
+    return apiClient(`/api/users/${encodeURIComponent(emailOrPhone)}/profile`, {
       method: 'PUT',
       body: profileData
     });

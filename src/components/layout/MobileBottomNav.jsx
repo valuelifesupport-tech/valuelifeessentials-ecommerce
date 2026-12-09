@@ -40,7 +40,7 @@ export default function MobileBottomNav({
         setTrackedOrder(order);
       } else {
         const data = await res.json().catch(() => ({}));
-        setTrackError(data.error || `No order found matching "${trackInput}". Please check your order number (e.g. OB-2026-1026).`);
+        setTrackError(data.error || `No order found matching "${trackInput}". Please check your order number (e.g. VL-123456).`);
       }
     } catch (err) {
       setTrackError('Error tracking order. Please try again.');
@@ -198,29 +198,56 @@ export default function MobileBottomNav({
                   </div>
                   <div className="flex justify-between">
                     <span>Order Amount:</span>
-                    <strong className="text-[#3b6e14]">₹{trackedOrder.total_amount} ({trackedOrder.payment_mode})</strong>
+                    <strong className="text-[#3b6e14]">
+                      {trackedOrder.currency === 'USD' ? '$' : '₹'}{trackedOrder.total_amount}
+                      {(trackedOrder.payment_mode || trackedOrder.payment_status) ? ` (${trackedOrder.payment_mode || trackedOrder.payment_status})` : ''}
+                    </strong>
                   </div>
-                  <div className="flex justify-between">
-                    <span>Shipping Address:</span>
-                    <span className="text-gray-600 line-clamp-1">{trackedOrder.shipping_address}</span>
+                  <div className="flex justify-between gap-3">
+                    <span>Destination:</span>
+                    <span className="text-gray-600 line-clamp-1 text-right">
+                      {trackedOrder.shipping_address || [trackedOrder.shipping_city, trackedOrder.shipping_state, trackedOrder.shipping_pincode].filter(Boolean).join(', ') || 'India'}
+                    </span>
                   </div>
+                  {trackedOrder.tracking_number && (
+                    <div className="flex justify-between gap-3">
+                      <span>Tracking / AWB:</span>
+                      <span className="font-mono font-bold text-gray-900">
+                        {trackedOrder.tracking_number}{trackedOrder.courier_name ? ` (${trackedOrder.courier_name})` : ''}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {/* PROGRESS STEPPER */}
-                <div className="pt-2 border-t border-emerald-200/80 space-y-2">
-                  <span className="text-[10px] font-black text-emerald-900 uppercase block">Shipment Timeline:</span>
-                  <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-bold">
-                    <div className="p-2 bg-emerald-100 text-emerald-900 rounded-lg border border-emerald-300">
-                      ✓ Order Placed
+                {(() => {
+                  const statusUpper = String(trackedOrder.order_status || '').toUpperCase();
+                  const isCancelled = statusUpper === 'CANCELLED' || statusUpper === 'RETURNED';
+                  const isDelivered = statusUpper === 'DELIVERED';
+                  const isShipped = isDelivered || statusUpper === 'SHIPPED' || statusUpper === 'OUT_FOR_DELIVERY' || Boolean(trackedOrder.tracking_number);
+                  return (
+                    <div className="pt-2 border-t border-emerald-200/80 space-y-2">
+                      <span className="text-[10px] font-black text-emerald-900 uppercase block">Shipment Timeline:</span>
+                      {isCancelled ? (
+                        <div className="p-2 bg-rose-100 text-rose-800 rounded-lg border border-rose-200 text-center text-[11px] font-bold">
+                          Order {statusUpper}
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-bold">
+                          <div className="p-2 bg-emerald-100 text-emerald-900 rounded-lg border border-emerald-300">
+                            ✓ Order Placed
+                          </div>
+                          <div className={`p-2 rounded-lg ${isShipped ? 'bg-emerald-700 text-white shadow-sm' : 'bg-amber-100 text-amber-900 border border-amber-300'}`}>
+                            {isShipped ? '📦 Shipped' : '📦 Processing'}
+                          </div>
+                          <div className={`p-2 rounded-lg border ${isDelivered ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : (statusUpper === 'OUT_FOR_DELIVERY' ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-white text-gray-400 border-gray-200')}`}>
+                            {isDelivered ? '✓ Delivered' : (statusUpper === 'OUT_FOR_DELIVERY' ? '🚚 Out for Delivery' : '🚚 In Transit')}
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    <div className="p-2 bg-emerald-700 text-white rounded-lg shadow-sm">
-                      📦 Processing
-                    </div>
-                    <div className="p-2 bg-white text-gray-400 rounded-lg border border-gray-200">
-                      🚚 Out for Delivery
-                    </div>
-                  </div>
-                </div>
+                  );
+                })()}
               </div>
             )}
           </div>

@@ -16,8 +16,8 @@ export const orderService = {
     return apiClient(`/api/orders/${orderId}`);
   },
 
-  getUserOrders: (userId) => {
-    return apiClient(`/api/orders/user/${userId}`);
+  getUserOrders: (emailOrPhone) => {
+    return apiClient(`/api/users/${encodeURIComponent(emailOrPhone)}/orders`);
   },
 
   validateCoupon: (code, total) => {

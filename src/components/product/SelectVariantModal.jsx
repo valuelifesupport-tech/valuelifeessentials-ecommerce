@@ -14,27 +14,31 @@ export default function SelectVariantModal({
   navigateTo,
   isWishlisted = false
 }) {
-  if (!isOpen || !product) return null;
-
   const isINR = currency === 'INR';
-  const variants = Array.isArray(product.variants) && product.variants.length > 0 ? product.variants : [];
+  const variants = product && Array.isArray(product.variants) && product.variants.length > 0 ? product.variants : [];
   const activeVariants = variants.filter(v => !v.status || v.status === 'active');
   const variantList = activeVariants.length > 0 ? activeVariants : variants;
-  const defaultBaseVariant = resolveBaseVariant(product, currency) || variantList[0] || null;
+  const defaultBaseVariant = product ? (resolveBaseVariant(product, currency) || variantList[0] || null) : null;
 
   const [selectedVariant, setSelectedVariant] = useState(defaultBaseVariant);
   const [quantity, setQuantity] = useState(1);
+
+  // Sync when product changes
+  useEffect(() => {
+    if (!product) return;
+    const nextVariants = Array.isArray(product.variants) && product.variants.length > 0 ? product.variants : [];
+    const nextActive = nextVariants.filter(v => !v.status || v.status === 'active');
+    const nextList = nextActive.length > 0 ? nextActive : nextVariants;
+    setSelectedVariant(resolveBaseVariant(product, currency) || nextList[0] || null);
+    setQuantity(1);
+  }, [product, currency]);
+
+  if (!isOpen || !product) return null;
 
   const effectiveStock = selectedVariant
     ? (selectedVariant.stock !== undefined && selectedVariant.stock !== null ? Number(selectedVariant.stock) : Number(product?.stock ?? 0))
     : Number(product?.stock ?? 0);
   const isOutOfStock = effectiveStock <= 0;
-
-  // Sync when product changes
-  useEffect(() => {
-    setSelectedVariant(resolveBaseVariant(product, currency) || variantList[0] || null);
-    setQuantity(1);
-  }, [product, currency]);
 
   // Compute pricing based on selected variant
   const activeItem = selectedVariant || product;

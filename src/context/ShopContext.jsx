@@ -94,8 +94,8 @@ export function ShopProvider({ children, currentRoute: propRoute }) {
   const fetchProducts = useCallback(async () => {
     setIsProductsLoading(true);
     try {
-      const url = getApiUrl('/api/products');
-      const res = await fetch(url);
+      const url = getApiUrl(`/api/products?_v=${Date.now()}`);
+      const res = await fetch(url, { cache: 'no-store' });
       const rawData = await res.json();
       let data = Array.isArray(rawData) ? rawData : (rawData?.products || []);
 

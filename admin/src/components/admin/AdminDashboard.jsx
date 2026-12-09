@@ -78,6 +78,7 @@ export default function AdminDashboard({ onExitAdmin, showToast, sectionsConfig:
   const productActions = useProductActions({
     adminFetch: auth.adminFetch, products: data.products, setProducts: data.setProducts,
     categories: data.categories, fetchAdminData: data.fetchAdminData, showToast,
+    showProductModal: modals.showProductModal,
     setShowProductModal: modals.setShowProductModal, editingProduct: modals.editingProduct,
     setEditingProduct: modals.setEditingProduct, setDeleteConfirmProduct: modals.setDeleteConfirmProduct,
     setDeletingProductId: modals.setDeletingProductId
@@ -670,6 +671,9 @@ export default function AdminDashboard({ onExitAdmin, showToast, sectionsConfig:
         setShowProductModal={modals.setShowProductModal}
         editingProduct={modals.editingProduct}
         handleProductSubmit={productActions.handleProductSubmit}
+        handleViewProductOnWebsite={productActions.handleViewProductOnWebsite}
+        hasUnsavedChanges={productActions.hasUnsavedChanges}
+        isSavingAndViewing={productActions.isSavingAndViewing}
         isDuplicateSku={productActions.isDuplicateSku}
         productForm={productActions.productForm}
         setProductForm={productActions.setProductForm}
