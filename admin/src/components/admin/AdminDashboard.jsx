@@ -62,6 +62,7 @@ import BlogModal from './modals/BlogModal';
 import InstagramModal from './modals/InstagramModal';
 import UserDossierModal from './modals/UserDossierModal';
 import ConfirmModals from './modals/ConfirmModals';
+import BulkCsvModal from './modals/BulkCsvModal';
 
 export default function AdminDashboard({ onExitAdmin, showToast, sectionsConfig: propSectionsConfig, onUpdateSectionsConfig, settings: propSettings, onUpdateSettings }) {
   // --- Hooks ---
@@ -334,6 +335,9 @@ export default function AdminDashboard({ onExitAdmin, showToast, sectionsConfig:
               setShowProductModal={modals.setShowProductModal}
               setSelectedProductForVariants={modals.setSelectedProductForVariants}
               setDeleteConfirmProduct={modals.setDeleteConfirmProduct}
+              setShowBulkCsvModal={modals.setShowBulkCsvModal}
+              adminFetch={auth.adminFetch}
+              showToast={showToast}
             />
           )}
 
@@ -909,6 +913,17 @@ export default function AdminDashboard({ onExitAdmin, showToast, sectionsConfig:
         setDeleteConfirmCategory={modals.setDeleteConfirmCategory}
         deletingCategoryId={modals.deletingCategoryId}
         handleConfirmDeleteCategory={() => catalogActions.handleConfirmDeleteCategory(modals.deleteConfirmCategory)}
+      />
+
+      <BulkCsvModal
+        showBulkCsvModal={modals.showBulkCsvModal}
+        setShowBulkCsvModal={modals.setShowBulkCsvModal}
+        adminFetch={auth.adminFetch}
+        fetchAdminData={data.fetchAdminData}
+        showToast={showToast}
+        productStatusFilter={productActions.productStatusFilter}
+        productCategoryFilter={productActions.productCategoryFilter}
+        productSearchQuery={productActions.productSearchQuery}
       />
     </div>
   );

@@ -1,7 +1,8 @@
-import React from 'react';
-import { Plus, Search, Edit, Trash2, Wrench, ExternalLink } from 'lucide-react';
+import React, { useState } from 'react';
+import { Plus, Search, Edit, Trash2, Wrench, ExternalLink, Download, Upload, Loader2 } from 'lucide-react';
 import { resolveImgUrl, getProxyImgUrl, DEFAULT_FALLBACK_SVG } from '../../../utils/resolveImgUrl';
 import { getProductLiveUrl } from '../../../config/env';
+import { triggerBlobDownload } from '../../../utils/csvParser';
 
 export default function ProductsTab({
   categories = [],
@@ -20,8 +21,34 @@ export default function ProductsTab({
   defaultProductForm,
   setShowProductModal,
   setSelectedProductForVariants,
-  setDeleteConfirmProduct
+  setDeleteConfirmProduct,
+  setShowBulkCsvModal,
+  adminFetch,
+  showToast
 }) {
+  const [exportingCsv, setExportingCsv] = useState(false);
+
+  const handleQuickExportCsv = async () => {
+    if (!adminFetch) return;
+    setExportingCsv(true);
+    try {
+      const res = await adminFetch('/api/products/export-csv');
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `CSV Export failed (HTTP ${res.status})`);
+      }
+      const disposition = res.headers.get('content-disposition') || '';
+      const fallbackName = `valuelife-products-full-${new Date().toISOString().slice(0, 10)}.csv`;
+      const filename = disposition.match(/filename="?([^"]+)"?/i)?.[1] || fallbackName;
+      const blob = await res.blob();
+      triggerBlobDownload(blob, filename, 'text/csv; charset=utf-8');
+      if (showToast) showToast('success', 'CSV Exported', 'Complete A-to-Z catalog CSV downloaded!');
+    } catch (err) {
+      if (showToast) showToast('error', 'Export Failed', err.message || 'CSV export failed');
+    } finally {
+      setExportingCsv(false);
+    }
+  };
   const totalPages = Math.ceil(filteredProducts.length / adminItemsPerPage) || 1;
   const paginatedProducts = filteredProducts.slice(
     (adminProductPage - 1) * adminItemsPerPage, 
@@ -30,23 +57,45 @@ export default function ProductsTab({
 
   return (
     <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-md space-y-6" data-reticle-target="admin-products-tab">
-      <div className="flex justify-between items-center border-b border-slate-800 pb-4">
+      <div className="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-4">
         <div>
           <h3 className="text-lg font-extrabold text-white">Products, Subcategories, Variants & Specs</h3>
           <p className="text-xs text-slate-400">Edit titles, SKU IDs, images, INR/USD prices, subcategories, and SEO snippet preview.</p>
         </div>
 
-        <button 
-          onClick={() => { 
-            setEditingProduct(null); 
-            setProductForm(defaultProductForm); 
-            setShowProductModal(true); 
-          }}
-          className="bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md cursor-pointer"
-          data-reticle-target="admin-create-product-btn"
-        >
-          <Plus size={16} /> Create Product
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleQuickExportCsv}
+            disabled={exportingCsv}
+            className="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 py-2.5 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            data-reticle-target="admin-export-csv-btn"
+          >
+            {exportingCsv ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
+            Export CSV
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowBulkCsvModal && setShowBulkCsvModal(true)}
+            className="bg-sky-600 hover:bg-sky-500 text-white py-2.5 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md cursor-pointer"
+            data-reticle-target="admin-bulk-csv-btn"
+          >
+            <Upload size={15} /> Bulk CSV Import / Update
+          </button>
+
+          <button 
+            onClick={() => { 
+              setEditingProduct(null); 
+              setProductForm(defaultProductForm); 
+              setShowProductModal(true); 
+            }}
+            className="bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md cursor-pointer"
+            data-reticle-target="admin-create-product-btn"
+          >
+            <Plus size={16} /> Create Product
+          </button>
+        </div>
       </div>
 
       {/* REAL-TIME SEARCH & FILTERS BAR */}

@@ -7,6 +7,7 @@ export default function useAdminModals() {
   // Product modal
   const [showProductModal, setShowProductModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [showBulkCsvModal, setShowBulkCsvModal] = useState(false);
 
   // Category modal
   const [showCategoryModal, setShowCategoryModal] = useState(false);
@@ -110,6 +111,7 @@ export default function useAdminModals() {
     // Product
     showProductModal, setShowProductModal,
     editingProduct, setEditingProduct,
+    showBulkCsvModal, setShowBulkCsvModal,
     // Category
     showCategoryModal, setShowCategoryModal,
     editingCategory, setEditingCategory,
