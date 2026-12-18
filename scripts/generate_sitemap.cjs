@@ -1,85 +1,88 @@
 const fs = require('fs');
+const path = require('path');
 const mysql = require('mysql2/promise');
-require('dotenv').config({ path: './server/.env' });
+require('dotenv').config({ path: path.join(__dirname, '../server/.env') });
 
-const STOREFRONT_URL = 'https://valuelifeessentials.com';
+const { DEFAULT_STOREFRONT_URL, buildSitemapXml } = require('../server/utils/sitemapBuilder.cjs');
 
-function escapeXml(unsafe) {
-  if (!unsafe) return '';
-  return String(unsafe)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+const ROOT_DIR = path.resolve(__dirname, '..');
+const PUBLIC_SITEMAP = path.join(ROOT_DIR, 'public/sitemap.xml');
+const DIST_SITEMAP = path.join(ROOT_DIR, 'dist/sitemap.xml');
+const LIVE_API_BASE = (process.env.LIVE_API_URL || 'https://backend.valuelifeessentials.com').replace(/\/+$/, '');
+const STOREFRONT_URL = (process.env.STOREFRONT_URL || DEFAULT_STOREFRONT_URL).replace(/\/+$/, '');
+
+async function fetchFromMysql() {
+  if (!process.env.MYSQL_HOST || process.env.FORCE_API_SITEMAP === '1') {
+    return null;
+  }
+
+  let conn;
+  try {
+    conn = await mysql.createConnection({
+      host: process.env.MYSQL_HOST,
+      user: process.env.MYSQL_USER,
+      password: process.env.MYSQL_PASSWORD,
+      database: process.env.MYSQL_DATABASE,
+      port: Number(process.env.MYSQL_PORT) || 3306,
+      connectTimeout: 5000
+    });
+
+    const [products] = await conn.query("SELECT id, title, slug, status, created_at FROM products WHERE status = 'Active' OR status IS NULL ORDER BY id DESC");
+    const [categories] = await conn.query('SELECT id, name, slug FROM categories ORDER BY id ASC');
+    const [collections] = await conn.query('SELECT id, name, slug FROM collections ORDER BY id ASC');
+    const [blogs] = await conn.query('SELECT id, title, slug, is_published, created_at, updated_at FROM blog_posts WHERE is_published = 1 ORDER BY id DESC');
+    const [pages] = await conn.query('SELECT id, title, slug, is_published, created_at FROM custom_pages WHERE is_published = 1 OR is_published IS NULL ORDER BY id ASC');
+
+    return { source: 'mysql', products, categories, collections, blogs, pages };
+  } catch (err) {
+    console.log(`MySQL unavailable (${err.code || err.message}), falling back to ${LIVE_API_BASE}...`);
+    return null;
+  } finally {
+    if (conn) await conn.end().catch(() => {});
+  }
 }
 
-function formatDate(dateVal) {
-  try {
-    const d = dateVal ? new Date(dateVal) : new Date();
-    return isNaN(d.getTime()) ? new Date().toISOString().split('T')[0] : d.toISOString().split('T')[0];
-  } catch (e) {
-    return new Date().toISOString().split('T')[0];
+async function fetchJsonStrict(endpoint) {
+  const res = await fetch(`${LIVE_API_BASE}${endpoint}`);
+  if (!res.ok) {
+    throw new Error(`GET ${LIVE_API_BASE}${endpoint} failed with HTTP ${res.status}`);
   }
+  return res.json();
+}
+
+async function fetchFromLiveApi() {
+  const [products, categories, collections, blogs, pages] = await Promise.all([
+    fetchJsonStrict('/api/products'),
+    fetchJsonStrict('/api/categories'),
+    fetchJsonStrict('/api/collections'),
+    fetchJsonStrict('/api/blogs'),
+    fetchJsonStrict('/api/pages')
+  ]);
+  return { source: LIVE_API_BASE, products, categories, collections, blogs, pages };
 }
 
 (async () => {
-  const conn = await mysql.createConnection({
-    host: process.env.MYSQL_HOST,
-    user: process.env.MYSQL_USER,
-    password: process.env.MYSQL_PASSWORD,
-    database: process.env.MYSQL_DATABASE,
-    port: process.env.MYSQL_PORT || 3306
-  });
+  const data = (await fetchFromMysql()) || (await fetchFromLiveApi());
 
-  const [products] = await conn.query("SELECT id, title, slug, created_at FROM products WHERE status = 'Active' OR status IS NULL ORDER BY id DESC");
-  const [categories] = await conn.query('SELECT id, name, slug FROM categories ORDER BY id ASC');
-  const [blogs] = await conn.query('SELECT id, title, slug, created_at FROM blog_posts WHERE is_published = 1 ORDER BY id DESC');
-  const [pages] = await conn.query("SELECT id, title, slug, created_at FROM custom_pages WHERE is_published = 1 OR is_published IS NULL ORDER BY id ASC");
+  // Remove any stale generated XML before writing fresh output
+  for (const filePath of [PUBLIC_SITEMAP, DIST_SITEMAP]) {
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+  }
 
   const today = new Date().toISOString().split('T')[0];
-  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-  xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+  const { xml, count } = buildSitemapXml({
+    ...data,
+    storefrontUrl: STOREFRONT_URL,
+    today,
+    productMinDate: today
+  });
 
-  const staticPages = [
-    { loc: `${STOREFRONT_URL}/`, priority: '1.0', changefreq: 'daily' },
-    { loc: `${STOREFRONT_URL}/products`, priority: '0.9', changefreq: 'daily' },
-    { loc: `${STOREFRONT_URL}/pages/about-us`, priority: '0.6', changefreq: 'monthly' },
-    { loc: `${STOREFRONT_URL}/pages/contact-us`, priority: '0.6', changefreq: 'monthly' },
-    { loc: `${STOREFRONT_URL}/pages/shipping-policy`, priority: '0.5', changefreq: 'monthly' }
-  ];
+  fs.mkdirSync(path.dirname(PUBLIC_SITEMAP), { recursive: true });
+  fs.writeFileSync(PUBLIC_SITEMAP, xml, 'utf8');
 
-  for (const p of staticPages) {
-    xml += `  <url>\n    <loc>${p.loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${p.changefreq}</changefreq>\n    <priority>${p.priority}</priority>\n  </url>\n`;
+  if (fs.existsSync(path.dirname(DIST_SITEMAP))) {
+    fs.writeFileSync(DIST_SITEMAP, xml, 'utf8');
   }
 
-  for (const cat of categories) {
-    if (!cat.slug) continue;
-    xml += `  <url>\n    <loc>${STOREFRONT_URL}/category/${escapeXml(cat.slug)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
-  }
-
-  for (const prod of products) {
-    if (!prod.slug && !prod.id) continue;
-    const slug = prod.slug || String(prod.id);
-    const mod = formatDate(prod.created_at);
-    xml += `  <url>\n    <loc>${STOREFRONT_URL}/products/${escapeXml(slug)}</loc>\n    <lastmod>${mod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>\n`;
-  }
-
-  for (const blog of blogs) {
-    if (!blog.slug) continue;
-    const mod = formatDate(blog.created_at);
-    xml += `  <url>\n    <loc>${STOREFRONT_URL}/blog/${escapeXml(blog.slug)}</loc>\n    <lastmod>${mod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
-  }
-
-  for (const pg of pages) {
-    if (!pg.slug) continue;
-    xml += `  <url>\n    <loc>${STOREFRONT_URL}/pages/${escapeXml(pg.slug)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.5</priority>\n  </url>\n`;
-  }
-
-  xml += `</urlset>`;
-
-  if (!fs.existsSync('public')) fs.mkdirSync('public');
-  fs.writeFileSync('public/sitemap.xml', xml, 'utf8');
-  console.log('Successfully generated public/sitemap.xml! Total products included:', products.length);
-  await conn.end();
+  console.log(`Generated ${PUBLIC_SITEMAP} from ${data.source} | products=${data.products.length} | total_urls=${count} | bytes=${Buffer.byteLength(xml, 'utf8')}`);
 })();
