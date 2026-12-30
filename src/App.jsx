@@ -163,7 +163,7 @@ function StorefrontLayout() {
         collections={collections}
         products={products}
         onSelectCategory={(cat) => navigateTo(`/category/${cat}`, { view: 'catalog', slug: null, category: cat, collection: null })}
-        onSelectCollection={(coll) => navigateTo(`/collection/${coll}`, { view: 'catalog', slug: null, category: null, collection: coll })}
+        onSelectCollection={(coll) => navigateTo(`/collection/${coll?.slug || coll}`, { view: 'catalog', slug: null, category: null, collection: coll?.slug || coll })}
         onSelectAllProducts={() => navigateTo('/products', { view: 'all_products' })}
         onSelectOffers={() => navigateTo('/offers', { view: 'offers' })}
         onSelectBestSellers={() => navigateTo('/bestsellers', { view: 'bestsellers' })}
@@ -205,7 +205,7 @@ function StorefrontLayout() {
             onAddToCart={addToCart}
             onAddToWishlist={toggleWishlist}
             onBack={() => navigateTo('/products', { view: 'all_products' })}
-            onSelectProduct={(slug) => navigateTo(`/product/${slug}`, { view: 'pdp', slug })}
+            onSelectProduct={(slug) => navigateTo(`/products/${slug}`, { view: 'pdp', slug })}
             showToast={showToast}
           />
         </SectionErrorBoundary>

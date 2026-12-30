@@ -4,6 +4,7 @@ import AnnouncementBar from './header/AnnouncementBar';
 import SearchForm from './header/SearchForm';
 import NavMegaMenu from './header/NavMegaMenu';
 import MobileNavMenu from './header/MobileNavMenu';
+import { handleSpaNavigation } from '../../utils/navLink';
 
 export default function Header({ 
   currency, 
@@ -66,8 +67,8 @@ export default function Header({
           </button>
 
           <a 
-            href="#" 
-            onClick={(e) => { e.preventDefault(); onGoHome(); }} 
+            href="/" 
+            onClick={(e) => handleSpaNavigation(e, onGoHome)} 
             className="flex items-center gap-2 group"
             data-reticle-target="header-logo-link"
           >

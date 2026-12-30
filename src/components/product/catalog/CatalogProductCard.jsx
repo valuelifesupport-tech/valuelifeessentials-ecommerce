@@ -1,6 +1,7 @@
 import React from 'react';
 import { Eye, Heart, ShoppingBag, Layers, Ban } from 'lucide-react';
 import { resolveImgUrl } from '../../../api/config';
+import { handleSpaNavigation } from '../../../utils/navLink';
 
 export default function CatalogProductCard({
   product,
@@ -35,18 +36,24 @@ export default function CatalogProductCard({
     }
   };
 
+  const prodHref = `/products/${p.slug || p.id}`;
+  const prodRoute = { view: 'pdp', slug: p.slug, category: null, collection: null };
+
   if (viewMode === 'list') {
     return (
       <div className="bg-[#f8f7f2] rounded-3xl overflow-hidden border border-gray-200/80 shadow-sm hover:shadow-xl transition-all flex flex-row items-center p-3.5 gap-4 group relative" data-reticle-target={`catalog-item-list-${p.id}`}>
-        <div 
-          onClick={() => navigateTo(`/products/${p.slug}`, { view: 'pdp', slug: p.slug, category: null, collection: null })}
-          className="w-36 sm:w-44 h-36 sm:h-44 bg-white rounded-2xl relative overflow-hidden cursor-pointer flex-shrink-0 flex items-center justify-center p-2 border border-gray-200/80 group/img"
-        >
-          <img 
-            src={resolveImgUrl(p.thumbnail || p.image_url || p.images?.[0])} 
-            alt={p.title}
-            className="w-full h-full object-contain group-hover/img:scale-105 transition-transform duration-500"
-          />
+        <div className="w-36 sm:w-44 h-36 sm:h-44 bg-white rounded-2xl relative overflow-hidden flex-shrink-0 border border-gray-200/80 group/img">
+          <a
+            href={prodHref}
+            onClick={(e) => handleSpaNavigation(e, navigateTo, prodHref, prodRoute)}
+            className="w-full h-full flex items-center justify-center p-2 cursor-pointer"
+          >
+            <img 
+              src={resolveImgUrl(p.thumbnail || p.image_url || p.images?.[0])} 
+              alt={p.title}
+              className="w-full h-full object-contain group-hover/img:scale-105 transition-transform duration-500"
+            />
+          </a>
           {isOutOfStock && (
             <span className="absolute top-2 left-2 bg-rose-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow z-10 uppercase tracking-wider">
               Out of Stock
@@ -70,26 +77,29 @@ export default function CatalogProductCard({
               strokeWidth={2}
             />
           </button>
-          <button
-            type="button"
+          <a
+            href={prodHref}
             onClick={(e) => {
               e.stopPropagation();
-              navigateTo(`/products/${p.slug}`, { view: 'pdp', slug: p.slug, category: null, collection: null });
+              handleSpaNavigation(e, navigateTo, prodHref, prodRoute);
             }}
             className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-white/95 hover:bg-white text-gray-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow border border-gray-200 flex items-center gap-1 cursor-pointer transition-all hover:scale-105 whitespace-nowrap"
             data-reticle-target={`catalog-quickview-btn-${p.id}`}
           >
             <Eye size={12} className="text-[#3b6e14]" /> QUICK VIEW
-          </button>
+          </a>
         </div>
 
         <div className="flex-1 space-y-2 flex flex-col justify-between py-1 min-w-0">
           <div className="space-y-1">
-            <h3 
-              onClick={() => navigateTo(`/products/${p.slug}`, { view: 'pdp', slug: p.slug, category: null, collection: null })}
-              className="font-bold text-xs sm:text-sm text-gray-900 group-hover:text-[#3b6e14] cursor-pointer line-clamp-2 leading-snug hover:underline"
-            >
-              {p.title}
+            <h3 className="font-bold text-xs sm:text-sm text-gray-900 group-hover:text-[#3b6e14] line-clamp-2 leading-snug hover:underline">
+              <a
+                href={prodHref}
+                onClick={(e) => handleSpaNavigation(e, navigateTo, prodHref, prodRoute)}
+                className="block"
+              >
+                {p.title}
+              </a>
             </h3>
 
             <div className="star-rating text-[11px] font-bold text-amber-500 flex items-center gap-1">
@@ -116,12 +126,13 @@ export default function CatalogProductCard({
 
           {(themeConfig?.card_style === 'CLASSIC_SPLIT') ? (
             <div className="flex gap-1.5 pt-1">
-              <button 
-                onClick={() => navigateTo(`/products/${p.slug}`, { view: 'pdp', slug: p.slug, category: null, collection: null })}
+              <a
+                href={prodHref}
+                onClick={(e) => handleSpaNavigation(e, navigateTo, prodHref, prodRoute)}
                 className="border-2 border-[#3b6e14] text-[#3b6e14] hover:bg-[#d8f3dc] flex-1 py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all text-center flex items-center justify-center min-w-0 cursor-pointer"
               >
                 Details
-              </button>
+              </a>
               <button 
                 onClick={handleActionClick}
                 className="bg-[#3b6e14] hover:bg-[#2e5710] text-white flex-1 py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-black shadow-md transition-all text-center flex items-center justify-center gap-1 min-w-0 cursor-pointer"
@@ -157,15 +168,18 @@ export default function CatalogProductCard({
   // Grid View Mode
   return (
     <div className="bg-[#f8f7f2] rounded-3xl overflow-hidden border border-gray-200/60 shadow-sm hover:shadow-xl transition-all flex flex-col group p-3 space-y-3" data-reticle-target={`catalog-item-grid-${p.id}`}>
-      <div 
-        onClick={() => navigateTo(`/products/${p.slug}`, { view: 'pdp', slug: p.slug, category: null, collection: null })}
-        className="w-full h-52 sm:h-60 bg-white rounded-2xl relative overflow-hidden cursor-pointer flex items-center justify-center p-2 group/img"
-      >
-        <img 
-          src={resolveImgUrl(p.thumbnail || p.image_url || p.images?.[0])} 
-          alt={p.title}
-          className="w-full h-full object-contain group-hover/img:scale-105 transition-transform duration-500"
-        />
+      <div className="w-full h-52 sm:h-60 bg-white rounded-2xl relative overflow-hidden group/img">
+        <a
+          href={prodHref}
+          onClick={(e) => handleSpaNavigation(e, navigateTo, prodHref, prodRoute)}
+          className="w-full h-full flex items-center justify-center p-2 cursor-pointer"
+        >
+          <img 
+            src={resolveImgUrl(p.thumbnail || p.image_url || p.images?.[0])} 
+            alt={p.title}
+            className="w-full h-full object-contain group-hover/img:scale-105 transition-transform duration-500"
+          />
+        </a>
         {isOutOfStock && (
           <span className="absolute top-2.5 left-2.5 bg-rose-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow z-10 uppercase tracking-wider">
             Out of Stock
@@ -193,11 +207,14 @@ export default function CatalogProductCard({
 
       <div className="space-y-2 flex-1 flex flex-col justify-between px-1">
         <div className="space-y-1">
-          <h3 
-            onClick={() => navigateTo(`/products/${p.slug}`, { view: 'pdp', slug: p.slug, category: null, collection: null })}
-            className="font-extrabold text-xs sm:text-sm text-gray-800 group-hover:text-[#3b6e14] cursor-pointer line-clamp-1 leading-snug"
-          >
-            {p.title}
+          <h3 className="font-extrabold text-xs sm:text-sm text-gray-800 group-hover:text-[#3b6e14] line-clamp-1 leading-snug">
+            <a
+              href={prodHref}
+              onClick={(e) => handleSpaNavigation(e, navigateTo, prodHref, prodRoute)}
+              className="block"
+            >
+              {p.title}
+            </a>
           </h3>
 
           <div className="star-rating text-[11px] font-bold text-amber-500 flex items-center gap-1">
@@ -224,12 +241,13 @@ export default function CatalogProductCard({
 
         {(themeConfig?.card_style === 'CLASSIC_SPLIT') ? (
           <div className="flex gap-1.5 pt-1">
-            <button 
-              onClick={() => navigateTo(`/products/${p.slug}`, { view: 'pdp', slug: p.slug, category: null, collection: null })}
+            <a
+              href={prodHref}
+              onClick={(e) => handleSpaNavigation(e, navigateTo, prodHref, prodRoute)}
               className="border-2 border-[#3b6e14] text-[#3b6e14] hover:bg-[#d8f3dc] flex-1 py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all text-center flex items-center justify-center min-w-0 cursor-pointer"
             >
               Details
-            </button>
+            </a>
             <button 
               onClick={handleActionClick}
               className="bg-[#3b6e14] hover:bg-[#2e5710] text-white flex-1 py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-black shadow-md transition-all text-center flex items-center justify-center gap-1 min-w-0 cursor-pointer"

@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getApiUrl } from '../../api/config';
+import { applyBlogDetailSEO, applyNotFoundSEO } from '../../utils/seo';
+import { handleSpaNavigation } from '../../utils/navLink';
 import { ChevronRight, Clock, Calendar, Eye, Check, ArrowLeft, ShoppingBag, Link2 } from 'lucide-react';
 import { TwitterIcon, FacebookIcon, WhatsAppIcon } from '../layout/SocialIcons';
 
@@ -13,6 +15,15 @@ export default function BlogDetailView({ slug, navigateTo, showToast }) {
     fetchBlogDetail();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [slug]);
+
+  useEffect(() => {
+    if (blog) {
+      return applyBlogDetailSEO(blog);
+    }
+    if (!loading && (error || !blog)) {
+      return applyNotFoundSEO('Article Not Found');
+    }
+  }, [loading, error, blog]);
 
   const fetchBlogDetail = async () => {
     setLoading(true);
@@ -294,9 +305,10 @@ export default function BlogDetailView({ slug, navigateTo, showToast }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               {blog.related_posts.map(rel => (
-                <div
+                <a
                   key={rel.id}
-                  onClick={() => navigateTo(`/blog/${rel.slug}`, { view: 'blog_detail', slug: rel.slug })}
+                  href={`/blog/${rel.slug}`}
+                  onClick={(e) => handleSpaNavigation(e, navigateTo, `/blog/${rel.slug}`, { view: 'blog_detail', slug: rel.slug })}
                   className="group cursor-pointer bg-white rounded-2xl border border-slate-200/90 overflow-hidden hover:shadow-lg transition-all flex flex-col"
                 >
                   <div className="h-32 bg-slate-100 overflow-hidden">
@@ -317,7 +329,7 @@ export default function BlogDetailView({ slug, navigateTo, showToast }) {
                       Read <ChevronRight className="w-3 h-3" />
                     </span>
                   </div>
-                </div>
+                </a>
               ))}
             </div>
           </div>

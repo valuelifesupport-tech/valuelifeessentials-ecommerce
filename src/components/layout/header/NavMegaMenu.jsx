@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Grid, ChevronDown } from 'lucide-react';
+import { handleSpaNavigation } from '../../../utils/navLink';
 
 // Intelligent botanical & department icon mapper for dynamic categories
 const getCategoryIcon = (cat) => {
@@ -83,6 +84,15 @@ export default function NavMegaMenu({
     return !standardSlugs.some(s => slug.includes(s) || name.includes(s));
   });
 
+  const resolveColPath = (col) => {
+    const lowerSlug = String(col?.slug || '').toLowerCase();
+    const lowerName = String(col?.name || '').toLowerCase();
+    if (lowerSlug === 'offers' || lowerName.includes('offer')) return '/offers';
+    if (lowerSlug === 'bestsellers' || lowerName.includes('best seller')) return '/bestsellers';
+    if (lowerSlug === 'new-arrivals' || lowerName.includes('new arrival')) return '/new-arrivals';
+    return `/collection/${col?.slug || col?.id}`;
+  };
+
   const handleCollectionRoute = (col) => {
     const lowerSlug = String(col.slug || '').toLowerCase();
     const lowerName = String(col.name || '').toLowerCase();
@@ -96,8 +106,9 @@ export default function NavMegaMenu({
       if (onSelectNewArrivals) onSelectNewArrivals();
       else if (navigateTo) navigateTo('/new-arrivals', { view: 'new_arrivals', slug: null, category: null, collection: null });
     } else {
-      if (onSelectCollection) onSelectCollection(col.id);
-      else if (navigateTo) navigateTo(`/collection/${col.slug || col.id}`, { view: 'collection', slug: col.slug, collection: col.id });
+      const target = col.slug || col.id;
+      if (onSelectCollection) onSelectCollection(target);
+      else if (navigateTo) navigateTo(`/collection/${target}`, { view: 'catalog', slug: null, category: null, collection: target });
     }
   };
 
@@ -108,14 +119,14 @@ export default function NavMegaMenu({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-6 py-2 text-xs font-bold">
         <div className="flex items-center gap-5 sm:gap-6">
           {/* HOME LINK */}
-          <button 
-            type="button" 
-            onClick={() => onGoHome ? onGoHome() : (navigateTo ? navigateTo('/', { view: 'store', slug: null, category: null, collection: null }) : null)} 
+          <a 
+            href="/"
+            onClick={(e) => handleSpaNavigation(e, () => (onGoHome ? onGoHome() : (navigateTo ? navigateTo('/', { view: 'store', slug: null, category: null, collection: null }) : null)))}
             className="hover:text-emerald-300 text-slate-100 font-semibold transition-colors flex items-center gap-1 cursor-pointer text-xs"
             data-reticle-target="nav-home-btn"
           >
             <span>Home</span>
-          </button>
+          </a>
 
           {/* 1. SHOP CATALOG MEGA MENU BUTTON */}
           <div 
@@ -155,11 +166,13 @@ export default function NavMegaMenu({
                     </span>
                   </div>
 
-                  <button 
-                    type="button"
-                    onClick={() => {
-                      if (onSelectAllProducts) onSelectAllProducts();
-                      else if (navigateTo) navigateTo('/products', { view: 'all_products' });
+                  <a 
+                    href="/products"
+                    onClick={(e) => {
+                      handleSpaNavigation(e, () => {
+                        if (onSelectAllProducts) onSelectAllProducts();
+                        else if (navigateTo) navigateTo('/products', { view: 'all_products' });
+                      });
                       setIsMegaMenuOpen(false);
                       setActiveCategoryDropdown(null);
                     }} 
@@ -167,7 +180,7 @@ export default function NavMegaMenu({
                     data-reticle-target="nav-mega-view-all-btn"
                   >
                     View All Products →
-                  </button>
+                  </a>
                 </div>
 
                 {/* 4-Column Category Cards Grid */}
@@ -178,12 +191,14 @@ export default function NavMegaMenu({
                         key={cat.id || idx} 
                         className="space-y-2.5 bg-[#131d38] p-4 rounded-2xl border border-slate-800 hover:border-emerald-500/70 transition-all duration-200 hover:bg-[#182344] shadow-sm group"
                       >
-                        {/* Category Title Button */}
-                        <button 
-                          type="button"
-                          onClick={() => { 
-                            if (onSelectCategory) onSelectCategory(cat.slug || cat.id); 
-                            else if (navigateTo) navigateTo(`/category/${cat.slug || cat.id}`, { view: 'catalog', category: cat.slug || cat.id });
+                        {/* Category Title Link */}
+                        <a 
+                          href={`/category/${cat.slug || cat.id}`}
+                          onClick={(e) => { 
+                            handleSpaNavigation(e, () => {
+                              if (onSelectCategory) onSelectCategory(cat.slug || cat.id); 
+                              else if (navigateTo) navigateTo(`/category/${cat.slug || cat.id}`, { view: 'catalog', category: cat.slug || cat.id });
+                            });
                             setIsMegaMenuOpen(false);
                             setActiveCategoryDropdown(null); 
                           }}
@@ -191,7 +206,7 @@ export default function NavMegaMenu({
                         >
                           <span className="text-base shrink-0">{getCategoryIcon(cat)}</span>
                           <span className="leading-tight">{cat.name}</span>
-                        </button>
+                        </a>
 
                         {/* Subcategories Bullet List */}
                         {cat.subcategories && cat.subcategories.length > 0 ? (
@@ -246,12 +261,12 @@ export default function NavMegaMenu({
                   </div>
                   <div className="space-y-1 max-h-60 overflow-y-auto custom-scrollbar">
                     {dropdownColls.map(col => (
-                      <button
+                      <a
                         key={col.id}
-                        type="button"
-                        onClick={() => {
+                        href={resolveColPath(col)}
+                        onClick={(e) => {
                           setCollectionsDropdown(false);
-                          handleCollectionRoute(col);
+                          handleSpaNavigation(e, () => handleCollectionRoute(col));
                         }}
                         className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs hover:bg-emerald-950/80 hover:text-emerald-300 font-bold transition-colors flex items-center justify-between cursor-pointer"
                       >
@@ -259,7 +274,7 @@ export default function NavMegaMenu({
                         <span className="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded font-mono">
                           {col.product_count !== undefined ? col.product_count : (col.product_ids ? col.product_ids.length : 0)} items
                         </span>
-                      </button>
+                      </a>
                     ))}
                   </div>
                 </div>
@@ -268,73 +283,73 @@ export default function NavMegaMenu({
           )}
 
           {/* 3. OFFERS LINK */}
-          <button 
-            type="button" 
-            onClick={() => onSelectOffers ? onSelectOffers() : navigateTo('/offers', { view: 'offers' })} 
+          <a 
+            href="/offers"
+            onClick={(e) => handleSpaNavigation(e, () => (onSelectOffers ? onSelectOffers() : navigateTo('/offers', { view: 'offers' })))} 
             className="hover:text-emerald-300 text-slate-100 font-semibold transition-colors flex items-center gap-1 cursor-pointer text-xs"
           >
             <span>🔥 Offers</span>
-          </button>
+          </a>
 
           {/* 4. BEST SELLERS LINK */}
-          <button 
-            type="button" 
-            onClick={() => onSelectBestSellers ? onSelectBestSellers() : navigateTo('/bestsellers', { view: 'bestsellers' })} 
+          <a 
+            href="/bestsellers"
+            onClick={(e) => handleSpaNavigation(e, () => (onSelectBestSellers ? onSelectBestSellers() : navigateTo('/bestsellers', { view: 'bestsellers' })))} 
             className="hover:text-emerald-300 text-slate-100 font-semibold transition-colors flex items-center gap-1 cursor-pointer text-xs"
           >
             <span>⭐ Best Sellers</span>
-          </button>
+          </a>
 
           {/* 5. NEW ARRIVALS LINK */}
-          <button 
-            type="button" 
-            onClick={() => onSelectNewArrivals ? onSelectNewArrivals() : navigateTo('/new-arrivals', { view: 'new_arrivals' })} 
+          <a 
+            href="/new-arrivals"
+            onClick={(e) => handleSpaNavigation(e, () => (onSelectNewArrivals ? onSelectNewArrivals() : navigateTo('/new-arrivals', { view: 'new_arrivals' })))} 
             className="hover:text-emerald-300 text-slate-100 font-semibold transition-colors flex items-center gap-1 cursor-pointer text-xs"
           >
             <span>✨ New Arrivals</span>
-          </button>
+          </a>
 
           {/* 6. DYNAMIC NAVBAR COLLECTIONS */}
           {customNavColls.map(navCol => (
-            <button 
+            <a 
               key={navCol.id}
-              type="button"
-              onClick={() => handleCollectionRoute(navCol)}
+              href={resolveColPath(navCol)}
+              onClick={(e) => handleSpaNavigation(e, () => handleCollectionRoute(navCol))}
               className="hover:text-emerald-300 text-slate-100 font-semibold transition-colors flex items-center gap-1 cursor-pointer text-xs"
             >
               <span>{navCol.name}</span>
-            </button>
+            </a>
           ))}
 
           {/* 7. ABOUT US */}
-          <button 
-            type="button"
-            onClick={() => onOpenPage ? onOpenPage('about-us') : (navigateTo ? navigateTo('/pages/about-us', { view: 'page', slug: 'about-us' }) : null)}
+          <a 
+            href="/pages/about-us"
+            onClick={(e) => handleSpaNavigation(e, () => (onOpenPage ? onOpenPage('about-us') : (navigateTo ? navigateTo('/pages/about-us', { view: 'page', slug: 'about-us' }) : null)))}
             className="hover:text-emerald-300 text-slate-100 font-semibold transition-colors cursor-pointer text-xs"
             data-reticle-target="nav-about-us-btn"
           >
             <span>About Us</span>
-          </button>
+          </a>
 
           {/* 8. BLOG */}
-          <button 
-            type="button"
-            onClick={() => onOpenPage ? onOpenPage('blog') : (navigateTo ? navigateTo('/blog', { view: 'blog', slug: null }) : null)}
+          <a 
+            href="/blog"
+            onClick={(e) => handleSpaNavigation(e, () => (onOpenPage ? onOpenPage('blog') : (navigateTo ? navigateTo('/blog', { view: 'blog', slug: null }) : null)))}
             className="hover:text-emerald-300 text-slate-100 font-semibold transition-colors cursor-pointer text-xs"
             data-reticle-target="nav-blog-btn"
           >
             <span>Blog</span>
-          </button>
+          </a>
 
           {/* 9. CONTACT */}
-          <button 
-            type="button"
-            onClick={() => onOpenPage ? onOpenPage('contact-us') : (navigateTo ? navigateTo('/pages/contact-us', { view: 'page', slug: 'contact-us' }) : alert("Contact ValueLife Essentials Support:\n📧 valuelifesupport@gmail.com\n📞 +91 76759 41899 / +91 78931 00755\n🌐 valuelifeessentials.com"))}
+          <a 
+            href="/pages/contact-us"
+            onClick={(e) => handleSpaNavigation(e, () => (onOpenPage ? onOpenPage('contact-us') : (navigateTo ? navigateTo('/pages/contact-us', { view: 'page', slug: 'contact-us' }) : null)))}
             className="hover:text-emerald-300 text-slate-100 font-semibold transition-colors cursor-pointer text-xs"
             data-reticle-target="nav-contact-btn"
           >
             <span>Contact</span>
-          </button>
+          </a>
         </div>
       </div>
     </nav>

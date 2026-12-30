@@ -4,6 +4,7 @@ Allow: /
 Disallow: /admin
 Disallow: /admin/
 Disallow: /api/
+Disallow: /seo-pages/
 
 # XML Sitemaps for Google, Bing, and Search Engines
 Sitemap: https://valuelifeessentials.com/sitemap.xml

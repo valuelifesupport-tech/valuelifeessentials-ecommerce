@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import HeroSection from './HeroSection';
 import CategorySlider from './CategorySlider';
 import FeaturedProductsSection from './FeaturedProductsSection';
@@ -10,6 +10,7 @@ import TestimonialsSection from './TestimonialsSection';
 import BlogSection from './BlogSection';
 import InstagramFeedSection from './InstagramFeedSection';
 import NewsletterBanner from './NewsletterBanner';
+import { applyHomeSEO } from '../../utils/seo';
 
 export default function StoreHomeView({
   heroConfig,
@@ -23,6 +24,9 @@ export default function StoreHomeView({
   handleAddToCart,
   handleToggleWishlist
 }) {
+  useEffect(() => {
+    return applyHomeSEO();
+  }, []);
   return (
     <div className="space-y-0" data-reticle-target="store-home-view">
       {/* 2. HERO SECTION */}

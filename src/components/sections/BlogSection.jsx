@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getApiUrl } from '../../api/config';
 import { Clock, ArrowRight, Sparkles, Eye } from 'lucide-react';
+import { handleSpaNavigation } from '../../utils/navLink';
 
 export default function BlogSection({ sectionsConfig, navigateTo }) {
   const formatDateTime = (dateStr) => {
@@ -64,13 +65,14 @@ export default function BlogSection({ sectionsConfig, navigateTo }) {
             </p>
           </div>
 
-          <button
-            onClick={() => navigateTo('/blog', { view: 'blog' })}
+          <a
+            href="/blog"
+            onClick={(e) => handleSpaNavigation(e, navigateTo, '/blog', { view: 'blog' })}
             className="inline-flex items-center gap-2 text-emerald-800 hover:text-emerald-950 font-black text-sm group shrink-0"
           >
             <span>View All Articles</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </button>
+          </a>
         </div>
 
         {/* ARTICLES GRID */}
@@ -83,9 +85,10 @@ export default function BlogSection({ sectionsConfig, navigateTo }) {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {blogs.map(post => (
-              <article
+              <a
                 key={post.id}
-                onClick={() => navigateTo(`/blog/${post.slug}`, { view: 'blog_detail', slug: post.slug })}
+                href={`/blog/${post.slug}`}
+                onClick={(e) => handleSpaNavigation(e, navigateTo, `/blog/${post.slug}`, { view: 'blog_detail', slug: post.slug })}
                 className="group cursor-pointer bg-white rounded-3xl border border-slate-200/80 hover:border-emerald-300 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden"
               >
                 <div className="h-52 overflow-hidden relative bg-slate-100">
@@ -125,7 +128,7 @@ export default function BlogSection({ sectionsConfig, navigateTo }) {
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
-              </article>
+              </a>
             ))}
           </div>
         )}

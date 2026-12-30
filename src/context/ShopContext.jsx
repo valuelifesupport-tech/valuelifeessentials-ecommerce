@@ -11,7 +11,7 @@ export function ShopProvider({ children, currentRoute: propRoute }) {
   const [currency, setCurrency] = useState('INR');
   const [currencySymbol, setCurrencySymbol] = useState('₹');
 
-  const [isAppLoading, setIsAppLoading] = useState(true);
+  const [isAppLoading, setIsAppLoading] = useState(false);
   const [isProductsLoading, setIsProductsLoading] = useState(true);
 
   // Maintenance Gatekeeper

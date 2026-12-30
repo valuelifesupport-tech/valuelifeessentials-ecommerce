@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getApiUrl } from '../../api/config';
+import { applyBlogListingSEO } from '../../utils/seo';
+import { handleSpaNavigation } from '../../utils/navLink';
 import { Search, Clock, ArrowRight, BookOpen, Sparkles, Filter, ChevronRight, Eye } from 'lucide-react';
 
 export default function BlogListingView({ navigateTo, showToast }) {
@@ -10,6 +12,7 @@ export default function BlogListingView({ navigateTo, showToast }) {
 
   useEffect(() => {
     fetchBlogs();
+    return applyBlogListingSEO();
   }, []);
 
   const fetchBlogs = async () => {
@@ -183,8 +186,9 @@ export default function BlogListingView({ navigateTo, showToast }) {
           <div className="space-y-12">
             {/* FEATURED STORY SPOTLIGHT (Shown when no search query and All categories) */}
             {!searchQuery && selectedCategory === 'All' && featuredBlog && (
-              <div 
-                onClick={() => navigateTo(`/blog/${featuredBlog.slug}`, { view: 'blog_detail', slug: featuredBlog.slug })}
+              <a
+                href={`/blog/${featuredBlog.slug}`}
+                onClick={(e) => handleSpaNavigation(e, navigateTo, `/blog/${featuredBlog.slug}`, { view: 'blog_detail', slug: featuredBlog.slug })}
                 className="group cursor-pointer bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0"
               >
                 <div className="lg:col-span-7 h-64 sm:h-80 lg:h-auto overflow-hidden relative">
@@ -241,7 +245,7 @@ export default function BlogListingView({ navigateTo, showToast }) {
                     </span>
                   </div>
                 </div>
-              </div>
+              </a>
             )}
 
             {/* ARTICLES GRID */}
@@ -255,9 +259,10 @@ export default function BlogListingView({ navigateTo, showToast }) {
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
                 {listBlogs.map((blog) => (
-                  <article
+                  <a
                     key={blog.id}
-                    onClick={() => navigateTo(`/blog/${blog.slug}`, { view: 'blog_detail', slug: blog.slug })}
+                    href={`/blog/${blog.slug}`}
+                    onClick={(e) => handleSpaNavigation(e, navigateTo, `/blog/${blog.slug}`, { view: 'blog_detail', slug: blog.slug })}
                     className="group cursor-pointer bg-white rounded-3xl border border-slate-200/80 hover:border-emerald-300 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden"
                   >
                     {/* THUMBNAIL */}
@@ -313,7 +318,7 @@ export default function BlogListingView({ navigateTo, showToast }) {
                         </span>
                       </div>
                     </div>
-                  </article>
+                  </a>
                 ))}
               </div>
             </div>

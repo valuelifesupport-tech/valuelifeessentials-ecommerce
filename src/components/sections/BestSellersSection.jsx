@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { ChevronLeft, ChevronRight, ShoppingBag, ArrowRight } from 'lucide-react';
 import { resolveImgUrl } from '../../api/config';
 import { resolveItemOptionLabel } from '../../utils/pricing';
+import { handleSpaNavigation } from '../../utils/navLink';
 
 export default function BestSellersSection({ 
   products = [], 
@@ -56,14 +57,14 @@ export default function BestSellersSection({
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => navigateTo && navigateTo('/bestsellers', { view: 'bestsellers' })}
+            <a
+              href="/bestsellers"
+              onClick={(e) => handleSpaNavigation(e, navigateTo, '/bestsellers', { view: 'bestsellers' })}
               className="text-xs font-bold text-[#164e3f] hover:underline flex items-center gap-1 cursor-pointer"
             >
               <span>View All</span>
               <ArrowRight size={13} />
-            </button>
+            </a>
 
             <div className="flex items-center gap-1">
               <button
@@ -100,20 +101,28 @@ export default function BestSellersSection({
                 <span className="absolute top-2 left-2 z-10 bg-emerald-800 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-full tracking-wider">
                   Bestseller
                 </span>
-                <img
-                  src={item.image_url}
-                  alt={item.title}
-                  onClick={() => navigateTo && navigateTo(`/product/${item.slug}`, { view: 'pdp', slug: item.slug })}
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-500 cursor-pointer"
-                />
+                <a
+                  href={`/products/${item.slug}`}
+                  onClick={(e) => handleSpaNavigation(e, navigateTo, `/products/${item.slug}`, { view: 'pdp', slug: item.slug })}
+                  className="block w-full h-full cursor-pointer"
+                >
+                  <img
+                    src={item.image_url}
+                    alt={item.title}
+                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                  />
+                </a>
               </div>
 
               <div>
-                <h3 
-                  onClick={() => navigateTo && navigateTo(`/product/${item.slug}`, { view: 'pdp', slug: item.slug })}
-                  className="font-bold text-xs text-gray-900 line-clamp-1 hover:text-[#164e3f] cursor-pointer transition-colors"
-                >
-                  {item.title}
+                <h3 className="font-bold text-xs text-gray-900 line-clamp-1 hover:text-[#164e3f] transition-colors">
+                  <a
+                    href={`/products/${item.slug}`}
+                    onClick={(e) => handleSpaNavigation(e, navigateTo, `/products/${item.slug}`, { view: 'pdp', slug: item.slug })}
+                    className="block"
+                  >
+                    {item.title}
+                  </a>
                 </h3>
                 <p className="text-[11px] text-gray-400 mt-0.5">{item.pack}</p>
 

@@ -1,7 +1,8 @@
 import { getApiUrl, resolveImgUrl } from '../../api/config';
 import { resolveBaseVariant, formatBaseWeight } from '../../utils/pricing';
-import { applyProductSEO } from '../../utils/seo';
+import { applyProductSEO, applyNotFoundSEO } from '../../utils/seo';
 import { formatDescriptionToSafeHtml } from '../../utils/htmlSanitizer';
+import { handleSpaNavigation } from '../../utils/navLink';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { ArrowLeft, ChevronRight, ChevronLeft, Heart, ShoppingBag, Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -49,6 +50,9 @@ export default function ProductDetailPage({
       );
       if (!res.ok) throw new Error('Product not found');
       const data = await res.json();
+      if (!data || data.error || (!data.id && !data.title)) {
+        throw new Error(data?.error || 'Product not found');
+      }
       setProductData(data);
       if (Array.isArray(data?.variants) && data.variants.length > 0) {
         const baseVar = resolveBaseVariant(data, currency);
@@ -87,13 +91,15 @@ export default function ProductDetailPage({
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [productSlug, productId]);
 
-  // Apply dynamic SEO, Meta Tags & Google Rich Snippets Schema for this product
+  // Apply dynamic SEO, Meta Tags, or noindex on Soft-404 protection
   useEffect(() => {
     if (productData) {
-      const cleanupSEO = applyProductSEO(productData, currency, currencySymbol);
-      return cleanupSEO;
+      return applyProductSEO(productData, currency, currencySymbol);
     }
-  }, [productData, currency, currencySymbol]);
+    if (!loading && !productData) {
+      return applyNotFoundSEO('Product Not Found');
+    }
+  }, [loading, productData, currency, currencySymbol]);
 
   const allProductImages = useMemo(() => {
     if (!productData) return [];
@@ -478,7 +484,14 @@ export default function ProductDetailPage({
                     className="w-[230px] sm:w-[260px] flex-shrink-0 bg-white rounded-2xl sm:rounded-3xl border border-gray-200/80 hover:border-emerald-500/40 hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden group snap-start"
                   >
                     {/* Image & Badges */}
-                    <div className="relative h-44 sm:h-48 bg-[#fbfbfa] m-2.5 rounded-xl sm:rounded-2xl overflow-hidden flex items-center justify-center p-3">
+                    <a
+                      href={`/products/${item.slug || item.id}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSpaNavigation(e, () => onSelectProduct && onSelectProduct(item.slug || item.id));
+                      }}
+                      className="relative h-44 sm:h-48 bg-[#fbfbfa] m-2.5 rounded-xl sm:rounded-2xl overflow-hidden flex items-center justify-center p-3 block"
+                    >
                       <img 
                         src={resolveImgUrl(item.thumbnail || item.image_url)} 
                         alt={item.title} 
@@ -500,6 +513,7 @@ export default function ProductDetailPage({
                       <button
                         type="button"
                         onClick={(e) => {
+                          e.preventDefault();
                           e.stopPropagation();
                           if (onAddToWishlist) onAddToWishlist(item);
                         }}
@@ -512,7 +526,7 @@ export default function ProductDetailPage({
                       >
                         <Heart size={15} className={isWishlisted ? 'fill-current text-rose-600' : ''} />
                       </button>
-                    </div>
+                    </a>
 
                     {/* Content */}
                     <div className="p-3.5 sm:p-4 pt-1 flex flex-col flex-1 justify-between gap-3">
@@ -522,9 +536,16 @@ export default function ProductDetailPage({
                             {item.category_name}
                           </span>
                         )}
-                        <h4 className="font-bold text-xs sm:text-sm text-gray-900 group-hover:text-emerald-700 transition-colors line-clamp-2 leading-snug">
+                        <a
+                          href={`/products/${item.slug || item.id}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleSpaNavigation(e, () => onSelectProduct && onSelectProduct(item.slug || item.id));
+                          }}
+                          className="font-bold text-xs sm:text-sm text-gray-900 group-hover:text-emerald-700 transition-colors line-clamp-2 leading-snug block"
+                        >
                           {item.title || item.name}
-                        </h4>
+                        </a>
                         
                         {/* Real Rating & Review Count */}
                         {(() => {

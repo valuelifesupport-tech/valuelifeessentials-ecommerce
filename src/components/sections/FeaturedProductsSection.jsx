@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Heart, Star, ShoppingBag, ArrowRight } from 'lucide-react';
 import { resolveImgUrl } from '../../api/config';
 import { resolveItemOptionLabel } from '../../utils/pricing';
+import { handleSpaNavigation } from '../../utils/navLink';
 
 export default function FeaturedProductsSection({ 
   products = [], 
@@ -24,10 +25,6 @@ export default function FeaturedProductsSection({
     { id: 'NEW_ARRIVALS', label: 'New Arrivals' },
     { id: 'ON_SALE', label: 'On Sale' }
   ];
-
-  const handleProductClick = (slug) => {
-    if (navigateTo) navigateTo(`/product/${slug}`, { view: 'pdp', slug });
-  };
 
   // Real products from database only - no fake hardcoded products
   const displayItems = (products && products.length > 0)
@@ -90,14 +87,14 @@ export default function FeaturedProductsSection({
               </button>
             ))}
 
-            <button
-              type="button"
-              onClick={() => navigateTo && navigateTo('/products', { view: 'all_products' })}
+            <a
+              href="/products"
+              onClick={(e) => handleSpaNavigation(e, navigateTo, '/products', { view: 'all_products' })}
               className="text-xs font-bold text-[#164e3f] hover:underline flex items-center gap-1 ml-2 shrink-0 cursor-pointer"
             >
               <span>View All</span>
               <ArrowRight size={13} />
-            </button>
+            </a>
           </div>
         </div>
 
@@ -111,12 +108,17 @@ export default function FeaturedProductsSection({
               >
                 {/* Image & Wishlist Container */}
                 <div className="relative aspect-square rounded-xl overflow-hidden bg-[#faf8f5] mb-3">
-                  <img
-                    src={item.image_url}
-                    alt={item.title}
-                    onClick={() => handleProductClick(item.slug)}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-pointer"
-                  />
+                  <a
+                    href={`/products/${item.slug}`}
+                    onClick={(e) => handleSpaNavigation(e, navigateTo, `/products/${item.slug}`, { view: 'pdp', slug: item.slug })}
+                    className="block w-full h-full cursor-pointer"
+                  >
+                    <img
+                      src={item.image_url}
+                      alt={item.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </a>
                   <button
                     type="button"
                     onClick={() => toggleWishlistHandler && toggleWishlistHandler(item.rawProduct || item)}
@@ -138,11 +140,14 @@ export default function FeaturedProductsSection({
 
                 {/* Content Details */}
                 <div className="space-y-1">
-                  <h3 
-                    onClick={() => handleProductClick(item.slug)}
-                    className="font-bold text-xs sm:text-sm text-gray-900 line-clamp-1 hover:text-[#164e3f] cursor-pointer transition-colors"
-                  >
-                    {item.title}
+                  <h3 className="font-bold text-xs sm:text-sm text-gray-900 line-clamp-1 hover:text-[#164e3f] transition-colors">
+                    <a
+                      href={`/products/${item.slug}`}
+                      onClick={(e) => handleSpaNavigation(e, navigateTo, `/products/${item.slug}`, { view: 'pdp', slug: item.slug })}
+                      className="block"
+                    >
+                      {item.title}
+                    </a>
                   </h3>
                   <p className="text-[11px] text-gray-400 font-medium">{item.pack}</p>
 

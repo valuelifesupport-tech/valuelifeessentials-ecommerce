@@ -4,6 +4,7 @@ import CatalogFilterPills from './catalog/CatalogFilterPills';
 import CatalogControlsBar from './catalog/CatalogControlsBar';
 import CatalogProductCard from './catalog/CatalogProductCard';
 import CatalogLoadMore from './catalog/CatalogLoadMore';
+import { applyCatalogSEO } from '../../utils/seo';
 
 export default function CatalogView({
   route,
@@ -34,6 +35,9 @@ export default function CatalogView({
   getProductPricing,
   openVariantModal
 }) {
+  React.useEffect(() => {
+    return applyCatalogSEO({ route, categories, collections, searchQuery });
+  }, [route, categories, collections, searchQuery]);
   return (
     <div className="space-y-6 pb-12" data-reticle-target="catalog-view">
       {/* 1. HERO HEADER BANNER WITH OVERLAY TITLE & BREADCRUMB */}

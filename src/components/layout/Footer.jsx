@@ -2,6 +2,7 @@ import React from 'react';
 import { Phone, Mail, MapPin, Leaf } from 'lucide-react';
 import { InstagramIcon, FacebookIcon, YoutubeIcon, WhatsAppIcon } from './SocialIcons';
 import PaymentBadges from '../common/PaymentLogos';
+import { handleSpaNavigation } from '../../utils/navLink';
 
 export default function Footer({ settings, categories = [], navigateTo }) {
   const handleNav = (path, view, slug) => {
@@ -77,49 +78,49 @@ export default function Footer({ settings, categories = [], navigateTo }) {
             </h4>
             <ul className="space-y-2 text-emerald-200/80 font-medium">
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/', 'store')}
-                  className="hover:text-white transition-colors cursor-pointer text-left"
+                <a
+                  href="/"
+                  onClick={(e) => handleSpaNavigation(e, () => handleNav('/', 'store'))}
+                  className="hover:text-white transition-colors cursor-pointer text-left inline-block"
                 >
                   Home
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/products', 'all_products')}
-                  className="hover:text-white transition-colors cursor-pointer text-left"
+                <a
+                  href="/products"
+                  onClick={(e) => handleSpaNavigation(e, () => handleNav('/products', 'all_products'))}
+                  className="hover:text-white transition-colors cursor-pointer text-left inline-block"
                 >
                   Shop
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/pages/about-us', 'page', 'about-us')}
-                  className="hover:text-white transition-colors cursor-pointer text-left"
+                <a
+                  href="/pages/about-us"
+                  onClick={(e) => handleSpaNavigation(e, () => handleNav('/pages/about-us', 'page', 'about-us'))}
+                  className="hover:text-white transition-colors cursor-pointer text-left inline-block"
                 >
                   About Us
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/pages/contact-us', 'page', 'contact-us')}
-                  className="hover:text-white transition-colors cursor-pointer text-left"
+                <a
+                  href="/pages/contact-us"
+                  onClick={(e) => handleSpaNavigation(e, () => handleNav('/pages/contact-us', 'page', 'contact-us'))}
+                  className="hover:text-white transition-colors cursor-pointer text-left inline-block"
                 >
                   Contact
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/blog', 'blog', null)}
-                  className="hover:text-white transition-colors cursor-pointer text-left"
+                <a
+                  href="/blog"
+                  onClick={(e) => handleSpaNavigation(e, () => handleNav('/blog', 'blog', null))}
+                  className="hover:text-white transition-colors cursor-pointer text-left inline-block"
                 >
                   Blog
-                </button>
+                </a>
               </li>
             </ul>
           </div>
@@ -131,49 +132,49 @@ export default function Footer({ settings, categories = [], navigateTo }) {
             </h4>
             <ul className="space-y-2 text-emerald-200/80 font-medium">
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/pages/shipping-policy', 'page', 'shipping-policy')}
-                  className="hover:text-white transition-colors cursor-pointer text-left"
+                <a
+                  href="/pages/shipping-policy"
+                  onClick={(e) => handleSpaNavigation(e, () => handleNav('/pages/shipping-policy', 'page', 'shipping-policy'))}
+                  className="hover:text-white transition-colors cursor-pointer text-left inline-block"
                 >
                   Shipping Policy
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/pages/returns-refund', 'page', 'returns-refund')}
-                  className="hover:text-white transition-colors cursor-pointer text-left"
+                <a
+                  href="/pages/refund-policy"
+                  onClick={(e) => handleSpaNavigation(e, () => handleNav('/pages/refund-policy', 'page', 'refund-policy'))}
+                  className="hover:text-white transition-colors cursor-pointer text-left inline-block"
                 >
-                  Return & Refund
-                </button>
+                  Return &amp; Refund
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/pages/faq', 'page', 'faq')}
-                  className="hover:text-white transition-colors cursor-pointer text-left"
+                <a
+                  href="/pages/faq"
+                  onClick={(e) => handleSpaNavigation(e, () => handleNav('/pages/faq', 'page', 'faq'))}
+                  className="hover:text-white transition-colors cursor-pointer text-left inline-block"
                 >
                   FAQ
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/pages/track-order', 'page', 'track-order')}
-                  className="hover:text-white transition-colors cursor-pointer text-left"
+                <a
+                  href="/pages/track-order"
+                  onClick={(e) => handleSpaNavigation(e, () => handleNav('/pages/track-order', 'page', 'track-order'))}
+                  className="hover:text-white transition-colors cursor-pointer text-left inline-block"
                 >
                   Track Order
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/pages/privacy-policy', 'page', 'privacy-policy')}
-                  className="hover:text-white transition-colors cursor-pointer text-left"
+                <a
+                  href="/pages/privacy-policy"
+                  onClick={(e) => handleSpaNavigation(e, () => handleNav('/pages/privacy-policy', 'page', 'privacy-policy'))}
+                  className="hover:text-white transition-colors cursor-pointer text-left inline-block"
                 >
                   Privacy Policy
-                </button>
+                </a>
               </li>
             </ul>
           </div>

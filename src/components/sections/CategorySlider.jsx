@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
 import { resolveImgUrl } from '../../api/config';
+import { handleSpaNavigation } from '../../utils/navLink';
 
 const DEFAULT_CATEGORY_IMAGES = {
   'Herbs & Teas': 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=600&q=80',
@@ -126,9 +127,10 @@ export default function CategorySlider({ categories = [], navigateTo, sectionTit
           className="flex gap-5 overflow-x-auto pb-4 scroll-smooth no-scrollbar"
         >
           {displayCategories.map((cat) => (
-            <div
+            <a
               key={cat.id}
-              onClick={() => navigateTo && navigateTo(`/category/${cat.slug || cat.id}`, { view: 'catalog', category: cat.slug || cat.id })}
+              href={`/category/${cat.slug || cat.id}`}
+              onClick={(e) => handleSpaNavigation(e, navigateTo, `/category/${cat.slug || cat.id}`, { view: 'catalog', category: cat.slug || cat.id })}
               className="group min-w-[170px] sm:min-w-[190px] max-w-[190px] bg-white border border-gray-200/70 hover:border-emerald-500/50 rounded-2xl p-4 text-center cursor-pointer shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col items-center justify-between shrink-0"
             >
               <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#f4efe8] flex items-center justify-center mb-3 overflow-hidden group-hover:scale-105 transition-transform duration-300 relative">
@@ -165,7 +167,7 @@ export default function CategorySlider({ categories = [], navigateTo, sectionTit
                   </p>
                 )}
               </div>
-            </div>
+            </a>
           ))}
         </div>
 
