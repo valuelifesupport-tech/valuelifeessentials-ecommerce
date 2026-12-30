@@ -43,6 +43,7 @@ import SettingsTab from './tabs/SettingsTab';
 import ThemeTab from './tabs/ThemeTab';
 import SubscribersTab from './tabs/SubscribersTab';
 import EditorialTab from './tabs/EditorialTab';
+import HeaderLinksTab from './tabs/HeaderLinksTab';
 
 // Modal Components
 import ProductModal from './modals/ProductModal';
@@ -627,6 +628,17 @@ export default function AdminDashboard({ onExitAdmin, showToast, sectionsConfig:
             />
           )}
 
+          {activeTab === 'header_scripts' && (
+            <HeaderLinksTab
+              settingsForm={config.settingsForm}
+              setSettingsForm={config.setSettingsForm}
+              adminFetch={auth.adminFetch}
+              setSettings={data.setSettings}
+              onUpdateSettings={onUpdateSettings}
+              showToast={showToast}
+            />
+          )}
+
           {activeTab === 'settings' && (
             <SettingsTab
               adminProfileForm={catalogActions.adminProfileForm}
@@ -637,6 +649,7 @@ export default function AdminDashboard({ onExitAdmin, showToast, sectionsConfig:
               adminFetch={auth.adminFetch}
               setSettings={data.setSettings}
               onUpdateSettings={onUpdateSettings}
+              onOpenHeaderLinks={() => setActiveTab('header_scripts')}
               showToast={showToast}
             />
           )}

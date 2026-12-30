@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ToggleRight, ToggleLeft, Truck } from 'lucide-react';
+import { ToggleRight, ToggleLeft, Truck, Code2 } from 'lucide-react';
 
 export default function SettingsTab({
   adminProfileForm = {},
@@ -10,6 +10,7 @@ export default function SettingsTab({
   adminFetch,
   setSettings,
   onUpdateSettings,
+  onOpenHeaderLinks,
   showToast
 }) {
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
@@ -136,6 +137,27 @@ export default function SettingsTab({
         <h3 className="text-xl font-black text-white font-['Outfit']">⚙️ Admin Profile, Security & Store Currency Settings</h3>
         <p className="text-xs text-slate-400">Manage administrator credentials, change master password, and toggle global storefront settings.</p>
       </div>
+
+      {onOpenHeaderLinks && (
+        <div className="p-4 rounded-2xl bg-sky-950/30 border border-sky-700/50 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+              <Code2 size={18} />
+            </div>
+            <div>
+              <p className="text-xs font-extrabold text-white">Header Links, Meta Pixel, GA4 & Search Console</p>
+              <p className="text-[11px] text-slate-400">Inject tracking pixels, verification tags, or custom &lt;head&gt; links dynamically across the live storefront.</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenHeaderLinks}
+            className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black cursor-pointer"
+          >
+            Open Header Links & Pixels →
+          </button>
+        </div>
+      )}
 
       {/* 1. SINGLE MASTER ADMIN PROFILE & SECURITY CARD */}
       <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-md space-y-6">

@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { getApiUrl } from '../config/env';
 import { getProductPricing as getCalcProductPricing } from '../utils/pricing';
 import { useRouter } from '../hooks/useRouter';
+import { applyDynamicHeadSettings } from '../utils/headScripts';
 
 const ShopContext = createContext(null);
 
@@ -54,6 +55,20 @@ export function ShopProvider({ children, currentRoute: propRoute }) {
     return getCalcProductPricing(p, curr);
   }, [currency]);
 
+  // Sync dynamic tracking scripts / header links whenever settings updates
+  useEffect(() => {
+    if (settings && (
+      settings.google_analytics_id ||
+      settings.meta_pixel_id ||
+      settings.gtm_container_id ||
+      settings.google_site_verification ||
+      settings.custom_head_code ||
+      settings.custom_body_code
+    )) {
+      applyDynamicHeadSettings(settings);
+    }
+  }, [settings]);
+
   // Currency symbol update
   useEffect(() => {
     setCurrencySymbol(currency === 'INR' ? '₹' : '$');
@@ -63,7 +78,15 @@ export function ShopProvider({ children, currentRoute: propRoute }) {
   useEffect(() => {
     const timer = setTimeout(() => setIsAppLoading(false), 300);
 
-    fetch(getApiUrl('/api/settings')).then(r => r.ok ? r.json() : null).then(d => d && setSettings(d)).catch(() => {});
+    fetch(getApiUrl(`/api/settings?_v=${Date.now()}`), { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (d) {
+          setSettings(d);
+          applyDynamicHeadSettings(d);
+        }
+      })
+      .catch(() => {});
     fetch(getApiUrl('/api/filter-groups')).then(r => r.ok ? r.json() : null).then(d => d && setFilterGroups(d)).catch(() => {});
     fetch(getApiUrl('/api/hero-config')).then(r => r.ok ? r.json() : null).then(d => d && setHeroConfig(d)).catch(() => {});
     fetch(getApiUrl('/api/theme-config')).then(r => r.ok ? r.json() : null).then(d => d && setThemeConfig(d)).catch(() => {});

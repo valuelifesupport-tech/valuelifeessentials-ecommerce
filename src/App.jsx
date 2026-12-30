@@ -9,6 +9,7 @@ import { WishlistProvider, useWishlist } from './context/WishlistContext';
 import { CheckoutProvider, useCheckout } from './context/CheckoutContext';
 import { RouterProvider, useRouter } from './hooks/useRouter';
 import { useCatalog } from './hooks/useCatalog';
+import { trackDynamicPageView } from './utils/headScripts';
 
 // Layout & Common Components
 import Header from './components/layout/Header';
@@ -128,6 +129,10 @@ function StorefrontLayout() {
   } = useCheckout();
 
   const { sortedProducts, handleClearFilters } = useCatalog(route);
+
+  React.useEffect(() => {
+    trackDynamicPageView(settings);
+  }, [settings, route.view, route.slug, route.category, route.collection]);
 
   // 1. Initial Brand Loader
   if (isAppLoading) {

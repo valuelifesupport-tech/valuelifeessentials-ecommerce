@@ -3,7 +3,7 @@ import {
   BarChart2, Package, ShoppingBag, Layers, Sparkles, ImageIcon, 
   Filter, Grid, DollarSign, Users, Tag, ChevronDown, ChevronRight, 
   Megaphone, Image, FileText, Star, Settings, BookOpen, Instagram,
-  Palette, Mail, Compass 
+  Palette, Mail, Compass, Code2
 } from 'lucide-react';
 
 export default function AdminNavLinks({
@@ -446,7 +446,24 @@ export default function AdminNavLinks({
         </span>
       </button>
 
-      {/* 10. STORE SETTINGS */}
+      {/* 10. HEADER LINKS & PIXELS */}
+      <button 
+        onClick={() => handleNavSelect('header_scripts')}
+        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all ${
+          activeTab === 'header_scripts' ? 'bg-emerald-600 text-white shadow-md font-extrabold' : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+        }`}
+        data-reticle-target="admin-nav-header-scripts"
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Code2 size={17} className="text-sky-400 flex-shrink-0" /> 
+          <span className="truncate whitespace-nowrap text-xs font-bold">Header Links & Pixels</span>
+        </div>
+        <span className="bg-sky-950 text-sky-300 border border-sky-800 text-[10px] px-2 py-0.5 rounded-md font-extrabold flex-shrink-0 whitespace-nowrap">
+          GA / Pixel
+        </span>
+      </button>
+
+      {/* 11. STORE SETTINGS */}
       <button 
         onClick={() => handleNavSelect('settings')}
         className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all ${

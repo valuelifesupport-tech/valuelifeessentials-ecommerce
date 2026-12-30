@@ -27,7 +27,13 @@ export default function useAdminConfig({
     gstin_number: import.meta.env.VITE_STORE_GSTIN || '36AAPFV4767N1Z4',
     store_state: import.meta.env.VITE_DEFAULT_STORE_STATE || 'Telangana',
     default_gst_percent: 5.0,
-    legal_business_name: 'ValueLife Essentials Private Limited'
+    legal_business_name: 'ValueLife Essentials Private Limited',
+    google_analytics_id: '',
+    meta_pixel_id: '',
+    gtm_container_id: '',
+    google_site_verification: '',
+    custom_head_code: '',
+    custom_body_code: ''
   });
 
   useEffect(() => {
@@ -45,7 +51,13 @@ export default function useAdminConfig({
         enable_multi_currency: Number(propSettings.enable_multi_currency) === 1 ? 1 : 0,
         enable_free_shipping: propSettings.enable_free_shipping !== undefined ? (Number(propSettings.enable_free_shipping) === 1 ? 1 : 0) : 1,
         enable_gst: propSettings.enable_gst !== undefined ? (Number(propSettings.enable_gst) === 1 ? 1 : 0) : 1,
-        default_gst_percent: (propSettings.default_gst_percent !== undefined && propSettings.default_gst_percent !== null && propSettings.default_gst_percent !== '') ? Number(propSettings.default_gst_percent) : 0
+        default_gst_percent: (propSettings.default_gst_percent !== undefined && propSettings.default_gst_percent !== null && propSettings.default_gst_percent !== '') ? Number(propSettings.default_gst_percent) : 0,
+        google_analytics_id: propSettings.google_analytics_id || '',
+        meta_pixel_id: propSettings.meta_pixel_id || '',
+        gtm_container_id: propSettings.gtm_container_id || '',
+        google_site_verification: propSettings.google_site_verification || '',
+        custom_head_code: propSettings.custom_head_code || '',
+        custom_body_code: propSettings.custom_body_code || ''
       };
       setSettings(normalized);
       setSettingsForm(normalized);
