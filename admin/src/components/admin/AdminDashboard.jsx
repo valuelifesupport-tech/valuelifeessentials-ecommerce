@@ -63,6 +63,7 @@ import InstagramModal from './modals/InstagramModal';
 import UserDossierModal from './modals/UserDossierModal';
 import ConfirmModals from './modals/ConfirmModals';
 import BulkCsvModal from './modals/BulkCsvModal';
+import GoogleMerchantModal from './modals/GoogleMerchantModal';
 
 export default function AdminDashboard({ onExitAdmin, showToast, sectionsConfig: propSectionsConfig, onUpdateSectionsConfig, settings: propSettings, onUpdateSettings }) {
   // --- Hooks ---
@@ -336,6 +337,7 @@ export default function AdminDashboard({ onExitAdmin, showToast, sectionsConfig:
               setSelectedProductForVariants={modals.setSelectedProductForVariants}
               setDeleteConfirmProduct={modals.setDeleteConfirmProduct}
               setShowBulkCsvModal={modals.setShowBulkCsvModal}
+              setShowGoogleMerchantModal={modals.setShowGoogleMerchantModal}
               adminFetch={auth.adminFetch}
               showToast={showToast}
             />
@@ -924,6 +926,13 @@ export default function AdminDashboard({ onExitAdmin, showToast, sectionsConfig:
         productStatusFilter={productActions.productStatusFilter}
         productCategoryFilter={productActions.productCategoryFilter}
         productSearchQuery={productActions.productSearchQuery}
+      />
+
+      <GoogleMerchantModal
+        showGoogleMerchantModal={modals.showGoogleMerchantModal}
+        setShowGoogleMerchantModal={modals.setShowGoogleMerchantModal}
+        adminFetch={auth.adminFetch}
+        showToast={showToast}
       />
     </div>
   );

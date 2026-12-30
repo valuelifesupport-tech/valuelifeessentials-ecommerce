@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Search, Edit, Trash2, Wrench, ExternalLink, Download, Upload, Loader2 } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Wrench, ExternalLink, Download, Upload, Loader2, ShieldCheck } from 'lucide-react';
 import { resolveImgUrl, getProxyImgUrl, DEFAULT_FALLBACK_SVG } from '../../../utils/resolveImgUrl';
 import { getProductLiveUrl } from '../../../config/env';
 import { triggerBlobDownload } from '../../../utils/csvParser';
@@ -23,6 +23,7 @@ export default function ProductsTab({
   setSelectedProductForVariants,
   setDeleteConfirmProduct,
   setShowBulkCsvModal,
+  setShowGoogleMerchantModal,
   adminFetch,
   showToast
 }) {
@@ -73,6 +74,15 @@ export default function ProductsTab({
           >
             {exportingCsv ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
             Export CSV
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowGoogleMerchantModal && setShowGoogleMerchantModal(true)}
+            className="bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md cursor-pointer"
+            data-reticle-target="admin-google-merchant-btn"
+          >
+            <ShieldCheck size={15} /> Google Merchant Sync
           </button>
 
           <button
