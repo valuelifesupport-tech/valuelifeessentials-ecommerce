@@ -786,8 +786,9 @@
   RewriteCond %{REQUEST_URI} ^/robots\.txt$ [NC]
   RewriteRule ^ - [L]
 
-  # 5. Serve pre-rendered SEO snapshots cleanly for bots & initial requests
+  # 5. Serve pre-rendered SEO snapshots cleanly when present (safe -f fallback to index.html)
   RewriteCond %{ENV:REDIRECT_STATUS} ^$
+  RewriteCond %{DOCUMENT_ROOT}/seo-pages/__home.html -f
   RewriteRule ^$ seo-pages/__home.html [L]
 
   RewriteCond %{ENV:REDIRECT_STATUS} ^$

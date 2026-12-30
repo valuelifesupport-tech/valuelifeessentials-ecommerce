@@ -17,9 +17,10 @@ require('dotenv').config({ path: path.resolve(__dirname, '../server/.env') });
 const { DEFAULT_STOREFRONT_URL, buildSitemapXml } = require('../server/utils/sitemapBuilder.cjs');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
+const SOURCE_INDEX = path.join(ROOT_DIR, 'index.html');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
-const DIST_INDEX = path.join(DIST_DIR, 'index.html');
-const SEO_PAGES_DIR = path.join(DIST_DIR, 'seo-pages');
+const SEO_PAGES_DIR = path.join(ROOT_DIR, 'public/seo-pages');
+const DIST_SEO_PAGES_DIR = path.join(DIST_DIR, 'seo-pages');
 const PUBLIC_SITEMAP = path.join(ROOT_DIR, 'public/sitemap.xml');
 const DIST_SITEMAP = path.join(DIST_DIR, 'sitemap.xml');
 const OLD_REDIRECTS_PATH = path.join(__dirname, 'old_slug_redirects.json');
@@ -266,16 +267,21 @@ function updateHtaccessRedirects(oldRedirectMap) {
 }
 
 (async () => {
-  if (!fs.existsSync(DIST_INDEX)) {
-    throw new Error('dist/index.html not found — run `npm run build` before generate_seo_pages.cjs');
+  if (!fs.existsSync(SOURCE_INDEX)) {
+    throw new Error('index.html not found at project root');
   }
 
-  const templateHtml = fs.readFileSync(DIST_INDEX, 'utf8');
+  // Strip dev /src/main.jsx tag & replace with placeholder for sync_seo_assets.cjs
+  const rawSourceIndex = fs.readFileSync(SOURCE_INDEX, 'utf8');
+  const templateHtml = rawSourceIndex.replace(
+    /<script\s+type="module"\s+src="\/src\/main\.jsx"[^>]*><\/script>/i,
+    '<!-- VITE_ASSETS -->'
+  );
   const data = await fetchCatalogData();
   const { products, categories, collections, blogs, pages } = data;
   const activeProducts = products.filter(p => !p.status || String(p.status).toLowerCase() === 'active');
 
-  // 1. Clean & rebuild SEO snapshots + sitemaps
+  // 1. Clean & rebuild SEO snapshots into public/seo-pages + sitemaps
   if (fs.existsSync(SEO_PAGES_DIR)) {
     fs.rmSync(SEO_PAGES_DIR, { recursive: true, force: true });
   }
@@ -294,7 +300,9 @@ function updateHtaccessRedirects(oldRedirectMap) {
   });
 
   fs.writeFileSync(PUBLIC_SITEMAP, xml, 'utf8');
-  fs.writeFileSync(DIST_SITEMAP, xml, 'utf8');
+  if (fs.existsSync(DIST_DIR)) {
+    fs.writeFileSync(DIST_SITEMAP, xml, 'utf8');
+  }
 
   const { catLinks, footerLinks } = buildNavHeaderFooterHtml(categories);
   const productsByCat = new Map();
@@ -583,6 +591,15 @@ function updateHtaccessRedirects(oldRedirectMap) {
   if (fs.existsSync(OLD_REDIRECTS_PATH)) {
     const map = JSON.parse(fs.readFileSync(OLD_REDIRECTS_PATH, 'utf8'));
     redirectCount = updateHtaccessRedirects(map) || 0;
+  }
+
+  // 8. Mirror to dist/seo-pages if dist/ already exists, then sync Vite assets if built
+  if (fs.existsSync(DIST_DIR)) {
+    if (fs.existsSync(DIST_SEO_PAGES_DIR)) {
+      fs.rmSync(DIST_SEO_PAGES_DIR, { recursive: true, force: true });
+    }
+    fs.cpSync(SEO_PAGES_DIR, DIST_SEO_PAGES_DIR, { recursive: true, force: true });
+    require('./sync_seo_assets.cjs');
   }
 
   console.log(`SEO generation complete from ${data.source}: ${htmlCount} pre-rendered HTML pages | ${sitemapCount} sitemap URLs | ${redirectCount} 301 legacy product redirects`);

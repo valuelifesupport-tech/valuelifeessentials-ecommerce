@@ -8,7 +8,7 @@
     "dev:split": "concurrently \"npm run dev --prefix frontend\" \"npm run dev --prefix backend\"",
     "server": "node server/index.cjs",
     "client": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/sync_seo_assets.cjs",
     "preview": "vite preview"
   },
   "dependencies": {
