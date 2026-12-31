@@ -9,7 +9,8 @@ import {
   CheckCircle2,
   Sparkles,
   ExternalLink,
-  AlertTriangle
+  AlertTriangle,
+  Star
 } from 'lucide-react';
 
 function extractVerificationPreview(raw = '') {
@@ -69,6 +70,11 @@ export default function HeaderLinksTab({
   const gscToken = extractVerificationPreview(settingsForm.google_site_verification);
   const customHead = String(settingsForm.custom_head_code || '');
   const customBody = String(settingsForm.custom_body_code || '');
+  const gcrEnabled = settingsForm.gcr_enabled !== undefined ? Number(settingsForm.gcr_enabled) === 1 : true;
+  const gcrMerchantId = String(settingsForm.gcr_merchant_id || '5949492143');
+  const gcrOptInStyle = String(settingsForm.gcr_opt_in_style || 'CENTER_DIALOG');
+  const gcrBadgeEnabled = Number(settingsForm.gcr_badge_enabled || 0) === 1;
+  const gcrBadgePosition = String(settingsForm.gcr_badge_position || 'BOTTOM_RIGHT');
 
   const customHeadLooksLikePlainText =
     customHead.trim().length > 0 && !/<(script|meta|link|style|noscript|!--)/i.test(customHead);
@@ -78,6 +84,7 @@ export default function HeaderLinksTab({
     (pixelIds.length > 0 ? 1 : 0) +
     (gtmIds.length > 0 ? 1 : 0) +
     (gscToken ? 1 : 0) +
+    (gcrEnabled && gcrMerchantId ? 1 : 0) +
     (customHead.trim() ? 1 : 0) +
     (customBody.trim() ? 1 : 0);
 
@@ -105,7 +112,12 @@ export default function HeaderLinksTab({
         gtm_container_id: String(settingsForm.gtm_container_id || '').trim(),
         google_site_verification: String(settingsForm.google_site_verification || '').trim(),
         custom_head_code: String(settingsForm.custom_head_code || ''),
-        custom_body_code: String(settingsForm.custom_body_code || '')
+        custom_body_code: String(settingsForm.custom_body_code || ''),
+        gcr_enabled: gcrEnabled ? 1 : 0,
+        gcr_merchant_id: gcrMerchantId.trim() || '5949492143',
+        gcr_opt_in_style: gcrOptInStyle || 'CENTER_DIALOG',
+        gcr_badge_enabled: gcrBadgeEnabled ? 1 : 0,
+        gcr_badge_position: gcrBadgePosition || 'BOTTOM_RIGHT'
       };
 
       const res = await adminFetch('/api/settings', {
@@ -174,12 +186,13 @@ export default function HeaderLinksTab({
       </div>
 
       {/* Live Status Pills */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {[
           { label: 'Google Analytics', active: gaIds.length > 0, detail: gaIds[0] || 'Not set' },
           { label: 'Meta Pixel', active: pixelIds.length > 0, detail: pixelIds[0] || 'Not set' },
           { label: 'Tag Manager', active: gtmIds.length > 0, detail: gtmIds[0] || 'Not set' },
           { label: 'Search Console', active: Boolean(gscToken), detail: gscToken ? 'Verified tag set' : 'Not set' },
+          { label: 'Google Reviews', active: gcrEnabled && Boolean(gcrMerchantId), detail: gcrEnabled ? `ID ${gcrMerchantId}` : 'Off' },
           { label: 'Custom <head>', active: Boolean(customHead.trim()), detail: customHead.trim() ? `${customHead.length} chars` : 'Empty' }
         ].map((item) => (
           <div
@@ -293,6 +306,89 @@ export default function HeaderLinksTab({
                 Normalized: &lt;meta name=&quot;google-site-verification&quot; content=&quot;{gscToken}&quot; /&gt;
               </p>
             )}
+          </div>
+        </div>
+      </div>
+
+      {/* Google Customer Reviews (Merchant Center Opt-in + Badge) */}
+      <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-md space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <span className="font-extrabold text-sm text-white flex items-center gap-2">
+              <Star size={16} className="text-amber-400" />
+              Google Customer Reviews (Order Confirmation Survey Opt-In &amp; Badge)
+            </span>
+            <p className="text-slate-400 text-xs mt-0.5">
+              Automatically triggers <code className="font-mono text-emerald-300">gapi.surveyoptin.render</code> on order confirmation with real Order ID, Customer Email, Country (<code className="font-mono">IN</code>), Estimated Delivery Date (<code className="font-mono">YYYY-MM-DD</code>), and valid product GTINs.
+            </p>
+          </div>
+          <label className="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800">
+            <input
+              type="checkbox"
+              checked={gcrEnabled}
+              onChange={(e) => handleFieldChange('gcr_enabled', e.target.checked ? 1 : 0)}
+              className="rounded border-slate-600 bg-slate-900 text-emerald-500"
+              data-reticle-target="header-gcr-enabled"
+            />
+            Opt-In Survey Active
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label className="block font-bold text-slate-300 mb-1">Merchant Center ID</label>
+            <input
+              type="text"
+              value={gcrMerchantId}
+              onChange={(e) => handleFieldChange('gcr_merchant_id', e.target.value)}
+              placeholder="5949492143"
+              className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono text-xs"
+              data-reticle-target="header-gcr-merchant-id"
+            />
+          </div>
+
+          <div>
+            <label className="block font-bold text-slate-300 mb-1">Opt-In Dialog Style</label>
+            <select
+              value={gcrOptInStyle}
+              onChange={(e) => handleFieldChange('gcr_opt_in_style', e.target.value)}
+              className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs"
+              data-reticle-target="header-gcr-style"
+            >
+              <option value="CENTER_DIALOG">CENTER_DIALOG (Default)</option>
+              <option value="BOTTOM_RIGHT_DIALOG">BOTTOM_RIGHT_DIALOG</option>
+              <option value="BOTTOM_LEFT_DIALOG">BOTTOM_LEFT_DIALOG</option>
+              <option value="TOP_RIGHT_DIALOG">TOP_RIGHT_DIALOG</option>
+              <option value="TOP_LEFT_DIALOG">TOP_LEFT_DIALOG</option>
+              <option value="BOTTOM_TRAY">BOTTOM_TRAY</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block font-bold text-slate-300 mb-1">Store Rating Badge Widget</label>
+            <select
+              value={gcrBadgeEnabled ? '1' : '0'}
+              onChange={(e) => handleFieldChange('gcr_badge_enabled', Number(e.target.value))}
+              className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs"
+              data-reticle-target="header-gcr-badge-enabled"
+            >
+              <option value="0">Disabled (Opt-In Only)</option>
+              <option value="1">Enabled Floating Badge</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block font-bold text-slate-300 mb-1">Badge Position</label>
+            <select
+              value={gcrBadgePosition}
+              onChange={(e) => handleFieldChange('gcr_badge_position', e.target.value)}
+              disabled={!gcrBadgeEnabled}
+              className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs disabled:opacity-50"
+              data-reticle-target="header-gcr-badge-position"
+            >
+              <option value="BOTTOM_RIGHT">BOTTOM_RIGHT</option>
+              <option value="BOTTOM_LEFT">BOTTOM_LEFT</option>
+            </select>
           </div>
         </div>
       </div>

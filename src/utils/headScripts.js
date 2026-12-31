@@ -5,6 +5,8 @@
  * snippets loaded from /api/settings across all SPA routes.
  */
 
+import { syncGoogleCustomerReviewsBadge } from './googleCustomerReviews';
+
 const MANAGED_ATTR = 'data-vl-dynamic-head';
 const MANAGED_BODY_ATTR = 'data-vl-dynamic-body';
 
@@ -127,7 +129,8 @@ export function applyDynamicHeadSettings(settings) {
     gtm: settings.gtm_container_id || '',
     gsc: settings.google_site_verification || '',
     head: settings.custom_head_code || '',
-    body: settings.custom_body_code || ''
+    body: settings.custom_body_code || '',
+    gcrBadge: `${settings.gcr_badge_enabled || 0}:${settings.gcr_merchant_id || ''}:${settings.gcr_badge_position || ''}`
   });
 
   if (signature === lastAppliedSignature) return;
@@ -231,6 +234,9 @@ export function applyDynamicHeadSettings(settings) {
   if (settings.custom_body_code && document.body) {
     injectParsedHtmlNodes(settings.custom_body_code, document.body, MANAGED_BODY_ATTR);
   }
+
+  // 7. Google Customer Reviews Rating Badge (when enabled in Admin)
+  syncGoogleCustomerReviewsBadge(settings);
 
   lastTrackedUrl = typeof window !== 'undefined' ? window.location.pathname + window.location.search : '';
 }

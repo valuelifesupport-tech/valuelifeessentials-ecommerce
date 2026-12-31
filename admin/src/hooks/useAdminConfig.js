@@ -33,7 +33,12 @@ export default function useAdminConfig({
     gtm_container_id: '',
     google_site_verification: '',
     custom_head_code: '',
-    custom_body_code: ''
+    custom_body_code: '',
+    gcr_enabled: 1,
+    gcr_merchant_id: '5949492143',
+    gcr_opt_in_style: 'CENTER_DIALOG',
+    gcr_badge_enabled: 0,
+    gcr_badge_position: 'BOTTOM_RIGHT'
   });
 
   useEffect(() => {
@@ -57,7 +62,12 @@ export default function useAdminConfig({
         gtm_container_id: propSettings.gtm_container_id || '',
         google_site_verification: propSettings.google_site_verification || '',
         custom_head_code: propSettings.custom_head_code || '',
-        custom_body_code: propSettings.custom_body_code || ''
+        custom_body_code: propSettings.custom_body_code || '',
+        gcr_enabled: propSettings.gcr_enabled !== undefined ? (Number(propSettings.gcr_enabled) === 1 ? 1 : 0) : 1,
+        gcr_merchant_id: propSettings.gcr_merchant_id || '5949492143',
+        gcr_opt_in_style: propSettings.gcr_opt_in_style || 'CENTER_DIALOG',
+        gcr_badge_enabled: propSettings.gcr_badge_enabled !== undefined ? (Number(propSettings.gcr_badge_enabled) === 1 ? 1 : 0) : 0,
+        gcr_badge_position: propSettings.gcr_badge_position || 'BOTTOM_RIGHT'
       };
       setSettings(normalized);
       setSettingsForm(normalized);

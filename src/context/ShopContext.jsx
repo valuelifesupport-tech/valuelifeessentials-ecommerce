@@ -63,7 +63,8 @@ export function ShopProvider({ children, currentRoute: propRoute }) {
       settings.gtm_container_id ||
       settings.google_site_verification ||
       settings.custom_head_code ||
-      settings.custom_body_code
+      settings.custom_body_code ||
+      Number(settings.gcr_badge_enabled) === 1
     )) {
       applyDynamicHeadSettings(settings);
     }

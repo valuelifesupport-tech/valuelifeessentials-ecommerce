@@ -12,7 +12,7 @@ const CheckoutContext = createContext(null);
 export function CheckoutProvider({ children }) {
   const { showToast } = useToast();
   const { currentUser, customerForm, setCustomerForm, openAuthModal, updateUser } = useAuth();
-  const { cart, clearCart } = useCart();
+  const { cart, clearCart, closeCart } = useCart();
   const { currency } = useShop();
 
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
@@ -56,8 +56,9 @@ export function CheckoutProvider({ children }) {
     }));
 
     setCheckoutData(data);
+    closeCart();
     setShowCheckoutModal(true);
-  }, [currentUser, openAuthModal, setCustomerForm, showToast]);
+  }, [currentUser, openAuthModal, setCustomerForm, showToast, closeCart]);
 
   const submitOrder = useCallback(async (e) => {
     if (e?.preventDefault) e.preventDefault();
@@ -104,6 +105,12 @@ export function CheckoutProvider({ children }) {
       const formPin = (customerForm.pincode || '').trim();
       const autoSt = getStateFromPincode(formPin);
       const effectiveState = (customerForm.state || autoSt || '').trim();
+
+      const cartSnapshot = Array.isArray(cart) ? [...cart] : [];
+      const submittedCountry = customerForm.country || (currency === 'INR' ? 'India' : 'International');
+      const submittedEmail = (customerForm.email && !customerForm.email.includes('@valuelifeessentials.com'))
+        ? customerForm.email.trim()
+        : (currentUser.email && !currentUser.email.includes('@valuelifeessentials.com') ? currentUser.email.trim() : '');
 
       const orderRes = await fetch(getApiUrl('/api/orders'), {
         method: 'POST',
@@ -157,12 +164,21 @@ export function CheckoutProvider({ children }) {
         });
       }
 
+      const enrichedOrderData = {
+        ...orderData,
+        customer_email: orderData.customer_email || submittedEmail,
+        shipping_pincode: orderData.shipping_pincode || formPin,
+        shipping_state: orderData.shipping_state || effectiveState,
+        country: orderData.country || submittedCountry,
+        items: (Array.isArray(orderData.items) && orderData.items.length > 0) ? orderData.items : cartSnapshot
+      };
+
       const orderNum = orderData.order_number || orderData.orderNumber || orderData.order_id || orderData.id;
 
       // CASH ON DELIVERY (COD) OR NON-INR ORDERS -> Directly Confirm
       if (!isOnlinePay || currency !== 'INR') {
         setShowCheckoutModal(false);
-        setOrderSuccess(orderData);
+        setOrderSuccess(enrichedOrderData);
         clearCart();
         showToast('success', 'Order Confirmed!', `Order #${orderNum} confirmed!`);
         setIsSubmittingOrder(false);
@@ -241,7 +257,19 @@ export function CheckoutProvider({ children }) {
             }
 
             setShowCheckoutModal(false);
-            setOrderSuccess(verifyData.order || { ...orderData, payment_status: 'PAID', paid_amount: payableAmount });
+            setOrderSuccess({
+              ...enrichedOrderData,
+              ...(verifyData.order || {}),
+              customer_email: verifyData.order?.customer_email || enrichedOrderData.customer_email,
+              shipping_pincode: verifyData.order?.shipping_pincode || enrichedOrderData.shipping_pincode,
+              shipping_state: verifyData.order?.shipping_state || enrichedOrderData.shipping_state,
+              country: verifyData.order?.country || enrichedOrderData.country,
+              items: (Array.isArray(verifyData.order?.items) && verifyData.order.items.length > 0)
+                ? verifyData.order.items
+                : enrichedOrderData.items,
+              payment_status: verifyData.order?.payment_status || 'PAID',
+              paid_amount: verifyData.order?.paid_amount ?? payableAmount
+            });
             clearCart();
             showToast('success', 'Payment Successful!', `Order #${orderNum} confirmed successfully!`);
           } catch (verErr) {

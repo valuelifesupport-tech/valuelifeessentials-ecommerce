@@ -3,7 +3,12 @@ import { Sparkles, ArrowRight, Plus, MapPin, Home, Briefcase, CheckCircle2, X, A
 import { INDIAN_STATES, getStateFromPincode } from '../profile/tabs/ProfileDetailsTab';
 import { estimateDeliveryFromHyderabad } from '../../utils/deliveryEstimator';
 import { useAuth } from '../../context/AuthContext';
+import { useShop } from '../../context/ShopContext';
 import { getApiUrl } from '../../config/env';
+import {
+  buildGcrOptInPayload,
+  triggerGoogleCustomerReviewsOptIn
+} from '../../utils/googleCustomerReviews';
 
 export default function CheckoutModal({
   isOpen,
@@ -23,6 +28,12 @@ export default function CheckoutModal({
   navigateTo
 }) {
   const { updateUser } = useAuth();
+  let shopCtx = null;
+  try {
+    shopCtx = useShop();
+  } catch {
+    shopCtx = null;
+  }
   const [selectedAddressId, setSelectedAddressId] = useState(null);
   const [showAddAddressForm, setShowAddAddressForm] = useState(false);
   const [addressFormData, setAddressFormData] = useState({
@@ -209,6 +220,22 @@ export default function CheckoutModal({
     setIsSavingNewAddress(false);
   };
 
+  // Trigger Google Customer Reviews Survey Opt-In when Order Confirmation displays
+  useEffect(() => {
+    if (!orderSuccess) return;
+    const payload = buildGcrOptInPayload({
+      order: orderSuccess,
+      customerForm,
+      currentUser,
+      cart,
+      products: shopCtx?.products || [],
+      settings: shopCtx?.settings || {}
+    });
+    if (payload) {
+      triggerGoogleCustomerReviewsOptIn(payload);
+    }
+  }, [orderSuccess, customerForm, currentUser, cart, shopCtx?.products, shopCtx?.settings]);
+
   if (!isOpen && !orderSuccess) return null;
 
   return (
@@ -324,8 +351,8 @@ export default function CheckoutModal({
                 </div>
                 <div>
                   <label className="block font-bold text-gray-700 mb-1 flex items-center justify-between">
-                    <span>Email Address (Optional)</span>
-                    <span className="text-[10px] text-gray-400 font-normal">For invoice & tracking</span>
+                    <span>Email Address</span>
+                    <span className="text-[10px] text-gray-400 font-normal">For invoice, tracking &amp; Google Review</span>
                   </label>
                   <input 
                     type="email" placeholder="Enter email address (Optional)"
@@ -708,7 +735,7 @@ export default function CheckoutModal({
 
       {/* ORDER SUCCESS CONFIRMATION MODAL */}
       {orderSuccess && (
-        <div className="fixed inset-0 bg-slate-950/85 backdrop-blur-xl flex items-center justify-center p-4 z-[9999] animate-fade-in" data-reticle-target="order-success-modal">
+        <div className="fixed inset-0 bg-slate-950/85 backdrop-blur-xl flex items-center justify-center p-4 z-[2500] animate-fade-in" data-reticle-target="order-success-modal">
           <div className="relative bg-slate-900 border border-emerald-500/30 text-white rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center space-y-6 shadow-2xl shadow-emerald-950/80 animate-pop-bounce overflow-hidden">
             
             {/* FLOATING CELEBRATORY SPARKLES & CONFETTI */}
